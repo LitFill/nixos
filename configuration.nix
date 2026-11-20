@@ -244,6 +244,9 @@
             # Easy control
             "," = "backspace";
             "." = "delete";
+
+            # Open current dir in neovim
+            enter = "macro(n v i m space . enter)";
           };
         };
       };
