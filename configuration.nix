@@ -6,7 +6,6 @@
   # config,
   pkgs,
   options,
-  autolith,
   koki,
   ...
 }:
@@ -46,10 +45,7 @@
     enable = true;
   };
 
-  # Display Manager & Desktop
-  services.displayManager.sddm = {
-    wayland.enable = true;
-  };
+  # Display Manager & Desktop (SDDM enable set below with Plasma 6)
 
   networking.hostName = "perihelion"; # Define your hostname.
 
@@ -316,9 +312,6 @@
     extraGroups = [
       "networkmanager"
       "wheel"
-    ];
-    packages = [
-      #pkgs.kdePackages.kate
     ];
   };
 }
