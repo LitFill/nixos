@@ -13,10 +13,10 @@
     (pkgs.vimUtils.buildVimPlugin {
       name = "koka-nvim";
       src = pkgs.fetchFromGitHub {
-        owner = "syaiful6";
+        owner = "LitFill";
         repo = "koka.nvim";
-        rev = "c26bf5cf79cb12019b572ac7434e1d88ea561457";
-        hash = "sha256-jyEf9q4tjm+mWAtaC0h/Nd0wSHg2EbZZNPl6RFd2U04=";
+        rev = "123c81f2cf1e3a58b0f7fb27a72ed6bdc31d2225";
+        hash = "sha256-MhXf5Uuejgw7CLLAgbJLXLz2bHIxh420ZrsqMMH5FzM=";
       };
     })
   ];
