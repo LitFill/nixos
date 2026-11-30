@@ -23,54 +23,15 @@
                 ${customPaths}
             ] | uniq)
 
-        # Custom functions, aliases, and other imperative commands can be placed here.
-        # Home-manager now manages most of the shell configuration declaratively.
-
         use std/clip
         use std null_device
 
         source ~/.config/nushell/functions.nu
-        # Direnv integration (Crucial for Nix)
-        # NOTE: Requires 'direnv' in home.packages
-        # programs.direnv = { enable = true; nix-direnv.enable = true; }; to config/shell.nix.
-        #
-        # source ("$\{pkgs.direnv}/share/direnv/direnv.nu") # Optional if manual
-
-        # load-opam
-
-        # FZF integration
-        $env.FZF_DEFAULT_COMMAND = "fd --type f --hidden --follow --exclude .git"
-        $env.FZF_CTRL_T_COMMAND = "fd --type f --hidden --follow --exclude .git"
 
         fastfetch #--iterm /home/litfill/Gambar/ojou-red-flowers-katana.jpg --logo-width 36
       '';
     shellAliases = {
-      hms = "home-manager switch";
-
-      g = "git";
-      v = "nvim";
-      la = "ls -a";
-
-      # File Management aliases
-      ll = "eza -la --git --icons";
-      lt = "eza --tree --git --icons";
-      cat = "bat --paging=never --style=header,grid";
-      grep = "rg --pretty";
-      find = "fd";
-
-      # System information aliases
-      top = "btop";
-      df = "ncdu";
-      du = "ncdu";
-
-      # Quick access tools
-      yz = "yazi";
-      fm = "yazi";
-
-      # Fuzzy finding
-      fz = "fzf";
-
-      # Pass aliases
+      # nushell calls external commands with `^`
       passgen = "^pass generate";
       passotp = "^pass otp";
       passls = "^pass ls";
