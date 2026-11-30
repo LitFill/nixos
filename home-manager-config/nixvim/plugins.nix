@@ -162,6 +162,14 @@
           timeout_ms = 500;
         };
 
+        # conform's bundled roc formatter calls `roc format --stdin --stdout`;
+        # current roc uses `roc fmt --stdin` (no --stdout, format is gone).
+        formatters.roc = {
+          command = "roc";
+          args = [ "fmt" "--stdin" ];
+          stdin = true;
+        };
+
         formatters_by_ft = {
           lua = [ "stylua" ];
           nix = [ "nixfmt" ];
@@ -170,6 +178,7 @@
           cpp = [ "clang-format" ];
           uiua = [ "uiua fmt" ];
           toml = [ "taplo fmt" ];
+          roc = [ "roc" ];
         }
         // lib.genAttrs [
           "javascript"

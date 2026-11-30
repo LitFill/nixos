@@ -43,6 +43,17 @@
         Lua = { };
       };
     };
+
+    # roc's language server is a subcommand of the roc binary itself, and roc
+    # is deliberately not installed here: `roc` must already be on $PATH.
+    servers.roc = {
+      enable = true;
+      config = {
+        cmd = [ "roc" "experimental-lsp" ];
+        filetypes = [ "roc" ];
+        root_markers = [ "main.roc" ".git" ];
+      };
+    };
   };
 
   plugins.lsp = {
