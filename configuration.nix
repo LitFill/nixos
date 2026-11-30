@@ -83,6 +83,18 @@
   services.displayManager.sddm.enable = true;
   services.desktopManager.plasma6.enable = true;
 
+  # KDE portal implementation: ScreenCast/Screenshot for Wayland (screen capture,
+  # and the display/window enumeration that depends on it).
+  xdg.portal = {
+    enable = true;
+    extraPortals = [ pkgs.kdePackages.xdg-desktop-portal-kde ];
+  };
+
+  # This host has no ld.so.conf/ld.so.cache, so dlopen by soname fails. Programs
+  # that dlopen (the omp computer tool needs libwayland-client + libpipewire)
+  # get the system library dir through the environment instead.
+  environment.sessionVariables.LD_LIBRARY_PATH = [ "/run/current-system/sw/lib" ];
+
   # ZRAM swap for memory pressure relief
   zramSwap.enable = true;
 
@@ -146,6 +158,7 @@
     tealdeer
     tmux
     wget
+    wayland
     wezterm
     yazi
 
