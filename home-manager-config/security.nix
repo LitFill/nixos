@@ -3,8 +3,6 @@
   # Password manager with pass
   programs.password-store.enable = true;
 
-  # Password management tools included in main packages
-
   # GPG configuration
   programs.gpg = {
     enable = true;
