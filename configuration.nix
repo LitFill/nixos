@@ -9,7 +9,6 @@
   koki,
   ...
 }:
-
 {
   imports = [
     ./hardware-configuration.nix
@@ -44,8 +43,6 @@
   hardware.graphics = {
     enable = true;
   };
-
-  # Display Manager & Desktop (SDDM enable set below with Plasma 6)
 
   networking.hostName = "perihelion"; # Define your hostname.
 
@@ -118,7 +115,7 @@
     aria2
     bat
     btop
-    delta
+    curl
     difftastic
     eza
     fastfetch
@@ -126,10 +123,8 @@
     file
     fzf
     git
-    glib
     glow
     gnupg
-    helix
     imv
     iotop
     lm_sensors
@@ -144,28 +139,18 @@
     pass
     passExtensions.pass-otp
     ripgrep
-    rlwrap
     rsync
     sd
     shellcheck
     tailscale
     tealdeer
     tmux
-    vim
-    wasmtime
-    wezterm
     wget
+    wezterm
     yazi
-    zed-editor
-    # autolith (github:lambda-symbolics/autolith)
-    # autolith.packages.x86_64-linux.default
 
     # koka package manager (github:LitFill/koki)
     koki.packages.x86_64-linux.default
-
-    # for NanoBot Channel
-    curl
-    python3
 
     kdePackages.kdialog
     krita
@@ -182,6 +167,7 @@
       KbdInteractiveAuthentication = false;
     };
   };
+
   # Keyd config
   services.keyd = {
     enable = true;
@@ -297,6 +283,7 @@
         libXfixes
       ]);
   };
+
   # This value determines the NixOS release from which the default settings for
   # stateful data, like file locations and database versions on your system
   # were taken. It's perfectly fine and recommended to leave this value at the
