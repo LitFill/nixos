@@ -1,6 +1,5 @@
 {
   lib,
-  pkgs,
   ...
 }:
 {
@@ -61,167 +60,21 @@
     };
     servers = {
       bashls.enable = true;
-      astro = {
-        enable = false;
-        extraOptions = {
-          init_options = {
-            typescript = {
-              tsdk = "${pkgs.typescript}/lib/node_modules/typescript/lib";
-            };
-          };
-        };
-      };
-      # clangd.enable = true;
       lua_ls.enable = true;
-      # ocamllsp.enable = true;
       nixd.enable = true;
       nushell.enable = true;
       sqls.enable = true;
+      taplo.enable = true;
 
-      uiua.enable = true;
-      uiua.filetypes = [ "uiua" ];
+      uiua = {
+        enable = true;
+        filetypes = [ "uiua" ];
+      };
 
       # No Common Lisp server here on purpose: nixpkgs packages neither
       # cl-lsp nor swank-lsp, and nixvim's c3_lsp is the C3 language server,
       # not Common Lisp. REPL access comes from conjure talking to the swank
       # backend in `nix develop`.
-
-      taplo.enable = true;
-
-      idris2_lsp = {
-        enable = false;
-        # Memaksa LSP dijalankan melalui pack
-        cmd = [
-          "pack"
-          "exec"
-          "idris2-lsp"
-        ];
-      };
-
-      # ESLint LSP Server untuk JavaScript/TypeScript
-      eslint = {
-        enable = true;
-        filetypes = [
-          "javascript"
-          "javascriptreact"
-          "typescript"
-          "typescriptreact"
-          "vue"
-          "svelte"
-        ];
-        settings = {
-          codeAction = {
-            disableRuleComment = {
-              enable = true;
-              location = "separateLine";
-            };
-            showDocumentation = {
-              enable = true;
-            };
-          };
-          codeActionOnSave = {
-            enable = true;
-            mode = "all";
-          };
-          format = false;
-          nodePath = "";
-          quiet = false;
-          rulesCustomizations = { };
-          run = "onType";
-          validate = "on";
-          workingDirectory = {
-            mode = "location";
-          };
-        };
-      };
-
-      # Stylelint LSP Server untuk CSS/SCSS
-      stylelint_lsp = {
-        enable = true;
-        filetypes = [
-          "css"
-          "scss"
-          "less"
-          "sass"
-          "stylus"
-          "vue"
-          "svelte"
-        ];
-        cmd = [
-          "${pkgs.stylelint-lsp}/bin/stylelint-lsp"
-          "--stdio"
-        ];
-        settings = {
-          stylelintplus = {
-            autoFixOnFormat = true;
-            autoFixOnSave = true;
-            cssInJs = {
-              injectedLanguages = [
-                "javascript"
-                "typescript"
-              ];
-            };
-          };
-        };
-      };
-
-      jsonls = {
-        enable = true;
-        filetypes = [
-          "json"
-          "jsonc"
-        ];
-        settings = {
-          json = {
-            validate = {
-              enable = true;
-            };
-            schemas =
-              map
-                ({ pattern, url }: {
-                  fileMatch = [ pattern ];
-                  inherit url;
-                })
-                [
-                  {
-                    pattern = "package.json";
-                    url = "https://json.schemastore.org/package";
-                  }
-                  {
-                    pattern = "tsconfig*.json";
-                    url = "https://json.schemastore.org/tsconfig";
-                  }
-                  {
-                    pattern = "jsconfig*.json";
-                    url = "https://json.schemastore.org/jsconfig";
-                  }
-                  {
-                    pattern = ".eslintrc.json";
-                    url = "https://json.schemastore.org/eslintrc";
-                  }
-                  {
-                    pattern = "prettierrc.json";
-                    url = "https://json.schemastore.org/prettierrc";
-                  }
-                  {
-                    pattern = ".stylelintrc.json";
-                    url = "https://json.schemastore.org/stylelintrc";
-                  }
-                  {
-                    pattern = "babel.config.json";
-                    url = "https://json.schemastore.org/babelrc";
-                  }
-                ];
-          };
-        };
-      };
-
-      # Rust (Standard setup)
-      # rust_analyzer = {
-      #     enable = true;
-      #     installCargo = true;
-      #     installRustc = true;
-      # };
     };
   };
 

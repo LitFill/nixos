@@ -15,8 +15,8 @@
       src = pkgs.fetchFromGitHub {
         owner = "LitFill";
         repo = "koka.nvim";
-        rev = "123c81f2cf1e3a58b0f7fb27a72ed6bdc31d2225";
-        hash = "sha256-MhXf5Uuejgw7CLLAgbJLXLz2bHIxh420ZrsqMMH5FzM=";
+        rev = "364c66d43bd760abbff2064e6cc0852b550e0a93";
+        hash = "sha256-7YhhmZ98VCnpBce2VaI8Uz94rAm3VgZ5UgtemznLk1c=";
       };
     })
   ];
@@ -46,22 +46,11 @@
       }
     }, { ["overwrite?"] = true })
 
-    -- local trans = require "transparent"
-
-    -- if vim.g.neovide then
-    --     trans.toggle(false)
-    -- else
-    --     trans.toggle(true)
-    -- end
-
     if not vim.g.neotern then
       require("vim._core.ui2").enable()
     end
 
     vim.api.nvim_set_hl(0, "MatchParen", { bg = "darkblue" })
-
-    -- matugen theming disabled for now (no themes generated currently)
-    -- require "matugen" .setup()
 
     -- conjure's Common Lisp client calls `conjure.log.append` with a bare string
     -- when no swank connection is up, but the log API expects a list of lines.

@@ -27,7 +27,6 @@
         "mini-comment"
         "mini-cursorword"
         "mini-diff"
-        "mini-extra"
         "mini-git"
         "mini-icons"
         "mini-indentscope"
@@ -49,10 +48,16 @@
         enable = true;
       })
   // {
-    mini-completion.enable = false;
-
-    friendly-snippets.enable = true;
-    # transparent.enable = true;
+    transparent = {
+      enable = true;
+      settings = {
+        # optional: extra highlight groups to clear (e.g. plugin panels)
+        extra_groups = [
+          "NormalFloat"
+          "NvimTreeNormal"
+        ];
+      };
+    };
     neogit.enable = true;
     todo-comments.enable = true;
     origami.enable = true;
@@ -70,18 +75,6 @@
 
     treesitter = {
       enable = true;
-      # highlight = {
-      #   disable = lib.nixvim.utils.mkRaw ''
-      #     function (_, buf)
-      #                   local max_filesize = 1000 * 1024
-      #                   local ok, stats = pcall(vim.loop.fs_stat, vim.api.nvim_buf_get_name(buf))
-      #                   if ok and stats and stats.size > max_filesize
-      #                   then
-      #                       return true
-      #                   end
-      #               end
-      #   '';
-      # };
       settings = {
         highlight = {
           enable = true;
@@ -118,12 +111,9 @@
       };
     };
 
-    idris2.enable = true;
-
     gitignore.enable = true;
     goto-preview.enable = true;
     indent-o-matic.enable = true;
-    # haskell-scope-highlighting.enable = true;
     helpview.enable = true;
     hlchunk.enable = true;
     nix.enable = true;
@@ -180,8 +170,6 @@
           cpp = [ "clang-format" ];
           uiua = [ "uiua fmt" ];
           toml = [ "taplo fmt" ];
-          odin = [ "ols fmt" ];
-
         }
         // lib.genAttrs [
           "javascript"

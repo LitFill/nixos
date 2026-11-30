@@ -10,7 +10,7 @@
 
     neovide_opacity = 0.75;
     neovide_normal_opacity = 0.80;
-    guifont = "JetBrainsMono NF:h14";
+    guifont = "MonaspiceNe NFM:h14";
 
     GetShortPath = lib.nixvim.utils.mkRaw "require('get_short_path')";
 
@@ -57,5 +57,4 @@
   };
 
   colorschemes.bamboo.enable = true;
-  # colorschemes.base16.enable = true; # for noctalia matugen template (disabled until themes are generated again)
 }

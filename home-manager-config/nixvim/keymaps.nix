@@ -28,26 +28,6 @@
         };
       }
 
-      # --- Make ---
-      (nmap "<leader>mr" (cmd "make run") "(m)ake (r)un")
-      (nmap "<leader>mb" (cmd "make build") "(m)ake (b)uild")
-      (nmap "<leader>mqb" (cmd "make build<CR>a") "quick build")
-
-      # --- Editing ---
-      (nmap "<leader>rw" ''%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>'' "(r)eplace (w)ord")
-
-      # --- Mini Modules ---
-      (nmap "-" (cmd "lua MiniFiles.open()") "Open parent dir")
-      (nmap "<leader>pb" (cmd "Pick buffers") "(p)ick (b)uffers")
-      (nmap "<leader>pf" (cmd "Pick files") "(p)ick (f)iles")
-      (nmap "<leader>ph" (cmd "Pick help") "(p)ick (h)elp")
-      (nmap "<leader>:" (cmd "Pick commands") "(p)ick (c)ommand")
-      (nmap "<leader>po" (cmd "Pick options") "(p)ick (o)ption")
-
-      # --- Git ---
-      (nmap "<leader>gn" (cmd "Neogit") "open NeoGit")
-
-      # --- Terminals ---
       {
         mode = "t";
         key = "<C-q>";
@@ -112,25 +92,25 @@
         };
       }
 
-      # --- IDRIS 2 KEYMAPS ---
-      # REPL (The only one not using code_action)
-      (nmap "<leader>iev" (cmd "lua require('idris2.repl').evaluate()") "Idris: evaluate")
+      # --- Mini Modules ---
+      (nmap "-" (cmd "lua MiniFiles.open()") "Open parent dir")
+      (nmap "<leader>pb" (cmd "Pick buffers") "(p)ick (b)uffers")
+      (nmap "<leader>pf" (cmd "Pick files") "(p)ick (f)iles")
+      (nmap "<leader>ph" (cmd "Pick help") "(p)ick (h)elp")
+      (nmap "<leader>:" (cmd "Pick commands") "(p)ick (c)ommand")
+      (nmap "<leader>po" (cmd "Pick options") "(p)ick (o)ption")
 
-      # Code Actions
-      (nmap "<leader>ics" (cmd "lua require('idris2.code_action').case_split()") "Idris: case split")
-      (nmap "<leader>imc" (cmd "lua require('idris2.code_action').make_case()") "Idris: make case")
-      (nmap "<leader>iml" (cmd "lua require('idris2.code_action').make_lemma()") "Idris: make lemma")
-      (nmap "<leader>iac" (cmd "lua require('idris2.code_action').add_clause()") "Idris: add clause")
-      (nmap "<leader>ies" (cmd "lua require('idris2.code_action').expr_search()")
-        "Idris: search expression"
-      )
-      (nmap "<leader>igd" (cmd "lua require('idris2.code_action').generate_def()")
-        "Idris: generate definition"
-      )
-      (nmap "<leader>irh" (cmd "lua require('idris2.code_action').refine_hole()") "Idris: refine hole")
-      (nmap "<leader>iin" (cmd "lua require('idris2.code_action').intro()") "Idris: intro")
-      (nmap "<leader>imr" (cmd "make % -o run | !./build/exec/run") "make run for idris2")
-      (nmap "<leader>imb" (cmd "make % -o %:h") "make build for idris2")
+      # --- Git ---
+      (nmap "<leader>gn" (cmd "Neogit") "open NeoGit")
+
+      # --- Editing / Make ---
+      (nmap "<leader>rw" ''%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>'' "(r)eplace (w)ord")
+      (nmap "<leader>mr" (cmd "make run") "(m)ake (r)un")
+      (nmap "<leader>mb" (cmd "make build") "(m)ake (b)uild")
+      (nmap "<leader>mqb" (cmd "make build<CR>a") "quick build")
+
+      # --- Koka ---
+      (nmap "<leader>kr" (cmd "Koka run") "(k)oka (r)un")
 
       # Floating goto-preview
       (nmap "<leader>gpd" (cmd "lua require('goto-preview').goto_preview_definition()")
