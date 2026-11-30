@@ -8,7 +8,6 @@ let
     g = "git";
     v = "nvim";
     la = "ls -a";
-    ls = "ls --color=auto";
 
     # File management
     cat = "bat --paging=never --style=header,grid";
@@ -40,9 +39,15 @@ let
     passinsert = "pass insert";
     passgrep = "pass grep";
   };
+
+  # `ls` in nushell is a builtin with no --color flag; it colors output itself.
+  bashFishAliases = shared // {
+    ls = "ls --color=auto";
+  };
 in
 {
-  programs.bash.shellAliases = shared // passAliases;
-  programs.fish.shellAliases = shared // passAliases;
+
+  programs.bash.shellAliases = bashFishAliases // passAliases;
+  programs.fish.shellAliases = bashFishAliases // passAliases;
   programs.nushell.shellAliases = shared // lib.mapAttrs (_: cmd: "^${cmd}") passAliases;
 }
