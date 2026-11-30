@@ -24,10 +24,78 @@
       ...
     }:
     let
-      hmConfigPath = ./home-manager-config;
-      hmFilesPath = ./home-manager-files;
       system = "x86_64-linux";
-      pkgs = nixpkgs.legacyPackages.${system};
+
+      # The single home-manager user entry, shared by the NixOS host and the
+      # standalone `homeConfigurations.litfill` (same HM generation either way).
+      homeConfig =
+        { nixvim, hmConfigPath, hmFilesPath }:
+        {
+          imports = [
+            nixvim.homeModules.nixvim
+            (hmConfigPath + "/git.nix")
+            (hmConfigPath + "/shell.nix")
+            (hmConfigPath + "/nixvim.nix")
+            (hmConfigPath + "/packages.nix")
+            (hmConfigPath + "/security.nix")
+          ];
+
+          home.username = "litfill";
+          home.homeDirectory = "/home/litfill";
+          home.stateVersion = "26.05";
+
+          accounts.email.accounts.litfill = {
+            primary = true;
+            realName = "LitFill";
+            address = "marrazzy54@gmail.com";
+          };
+
+          programs.home-manager.enable = true;
+          fonts.fontconfig.enable = true;
+
+          home.shell.enableNushellIntegration = true;
+          home.sessionPath = [
+            "/home/litfill/.local/bin"
+            "/home/litfill/.local/share/pnpm"
+          ];
+
+          home.file = {
+            "stylua.toml".source = hmFilesPath + "/stylua.toml";
+            "fourmolu.yaml".source = hmFilesPath + "/fourmolu.yaml";
+            ".bash_functions".source = hmFilesPath + "/functions.bash";
+            ".ocamlinit".text = ''
+              #require "core.top";;
+              #require "ppx_jane";;
+              open Base;;
+            '';
+          };
+
+          xdg.configFile = {
+            "nushell/functions.nu".source = hmFilesPath + "/functions.nu";
+            "nvim/lua/get_short_path.lua".source = hmFilesPath + "/nvim/get_short_path.lua";
+            "nvim/lua/setup_haskell.lua".source = hmFilesPath + "/nvim/setup_haskell.lua";
+            "nvim/syntax/io.vim".source = hmFilesPath + "/nvim/syntax/io.vim";
+            "fontconfig/conf.d/10-monaspace.conf".text = ''
+              <?xml version="1.0"?>
+              <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+              <fontconfig>
+                <!-- Monaspace wins for every monospace request (terminals, editors). -->
+                <alias binding="same">
+                  <family>monospace</family>
+                  <prefer>
+                    <family>MonaspiceNe Nerd Font Mono</family>
+                  </prefer>
+                </alias>
+              </fontconfig>
+            '';
+          };
+        };
+
+      mkHomeConfig = homeConfig {
+        inherit nixvim;
+        hmConfigPath = ./home-manager-config;
+        hmFilesPath = ./home-manager-files;
+      };
     in
     {
       nixosConfigurations.perihelion = nixpkgs.lib.nixosSystem {
@@ -39,22 +107,14 @@
           {
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
-            home-manager.users.litfill = import ./users/litfill.nix {
-              inherit nixpkgs nixvim;
-              lib = nixpkgs.lib;
-              hmConfigPath = hmConfigPath;
-              hmFilesPath = hmFilesPath;
-            };
+            home-manager.users.litfill = mkHomeConfig;
           }
         ];
       };
 
       homeConfigurations.litfill = home-manager.lib.homeManagerConfiguration {
-        inherit pkgs;
-        modules = [
-          nixvim.homeModules.nixvim
-          ./users/litfill-hm.nix
-        ];
+        inherit (nixpkgs.legacyPackages.${system}) pkgs;
+        modules = [ mkHomeConfig ];
       };
     };
 }
