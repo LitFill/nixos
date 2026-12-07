@@ -58,7 +58,11 @@
         ];
       };
     };
-    neogit.enable = true;
+    neogit = {
+      enable = true;
+      settings.integrations.diffview = true;
+    };
+    diffview.enable = true;
     todo-comments.enable = true;
     origami.enable = true;
     rainbow-delimiters.enable = true;
@@ -166,7 +170,10 @@
         # current roc uses `roc fmt --stdin` (no --stdout, format is gone).
         formatters.roc = {
           command = "roc";
-          args = [ "fmt" "--stdin" ];
+          args = [
+            "fmt"
+            "--stdin"
+          ];
           stdin = true;
         };
 
