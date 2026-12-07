@@ -1,5 +1,5 @@
 {
-  description = "NixOS config for perihelion";
+  description = "NixOS config for perihelion + nix-on-droid tablet";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
@@ -12,109 +12,78 @@
     nixvim.url = "github:nix-community/nixvim";
 
     koki.url = "github:LitFill/koki";
+
+    nix-on-droid = {
+      url = "github:nix-community/nix-on-droid";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
-    {
-      self,
-      nixpkgs,
-      home-manager,
-      nixvim,
-      koki,
-      ...
-    }:
+    { self, nixpkgs, home-manager, nixvim, koki, nix-on-droid, ... }:
     let
       system = "x86_64-linux";
+      tabletSystem = "aarch64-linux";
 
-      # The single home-manager user entry, shared by the NixOS host and the
-      # standalone `homeConfigurations.litfill` (same HM generation either way).
-      homeConfig =
-        { nixvim, hmConfigPath, hmFilesPath }:
-        {
-          imports = [
-            nixvim.homeModules.nixvim
-            (hmConfigPath + "/git.nix")
-            (hmConfigPath + "/shell.nix")
-            (hmConfigPath + "/nixvim.nix")
-            (hmConfigPath + "/packages.nix")
-            (hmConfigPath + "/security.nix")
-          ];
-
-          home.username = "litfill";
-          home.homeDirectory = "/home/litfill";
-          home.stateVersion = "26.05";
-
-          accounts.email.accounts.litfill = {
-            primary = true;
-            realName = "LitFill";
-            address = "marrazzy54@gmail.com";
-          };
-
-          programs.home-manager.enable = true;
-          fonts.fontconfig.enable = true;
-
-          home.shell.enableNushellIntegration = true;
-          home.sessionPath = [
-            "/home/litfill/.local/bin"
-            "/home/litfill/.local/share/pnpm"
-          ];
-
-          home.file = {
-            "stylua.toml".source = hmFilesPath + "/stylua.toml";
-            "fourmolu.yaml".source = hmFilesPath + "/fourmolu.yaml";
-            ".bash_functions".source = hmFilesPath + "/functions.bash";
-            ".ocamlinit".text = ''
-              #require "core.top";;
-              #require "ppx_jane";;
-              open Base;;
-            '';
-          };
-
-          xdg.configFile = {
-            "nushell/functions.nu".source = hmFilesPath + "/functions.nu";
-            "nvim/lua/get_short_path.lua".source = hmFilesPath + "/nvim/get_short_path.lua";
-            "nvim/lua/setup_haskell.lua".source = hmFilesPath + "/nvim/setup_haskell.lua";
-            "nvim/syntax/io.vim".source = hmFilesPath + "/nvim/syntax/io.vim";
-            "fontconfig/conf.d/10-monaspace.conf".text = ''
-              <?xml version="1.0"?>
-              <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
-              <fontconfig>
-                <!-- Monaspace wins for every monospace request (terminals, editors). -->
-                <alias binding="same">
-                  <family>monospace</family>
-                  <prefer>
-                    <family>MonaspiceNe Nerd Font Mono</family>
-                  </prefer>
-                </alias>
-              </fontconfig>
-            '';
-          };
-        };
-
-      mkHomeConfig = homeConfig {
-        inherit nixvim;
-        hmConfigPath = ./home-manager-config;
-        hmFilesPath = ./home-manager-files;
-      };
-    in
-    {
-      nixosConfigurations.perihelion = nixpkgs.lib.nixosSystem {
-        inherit system;
-        specialArgs = { inherit koki; };
-        modules = [
-          ./configuration.nix
-          home-manager.nixosModules.home-manager
-          {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.users.litfill = mkHomeConfig;
-          }
+      # Home-manager config module - imports shared home config
+      homeModule = {
+        imports = [
+          nixvim.homeModules.nixvim
+          ./home/common.nix
         ];
       };
 
+      # NixOS host config
+      mkNixosHost = { system, hostName, hostModules ? [ ], ... }@args:
+        nixpkgs.lib.nixosSystem {
+          inherit system;
+          specialArgs = { inherit koki nixvim; };
+          modules = nixpkgs.lib.flatten [
+            ./hosts/${hostName}/configuration.nix
+            home-manager.nixosModules.home-manager
+            {
+              home-manager.useGlobalPkgs = true;
+              home-manager.useUserPackages = true;
+              home-manager.users.litfill = homeModule;
+            }
+            hostModules
+          ];
+        };
+
+      # Perihelion (desktop)
+      perihelionConfig = mkNixosHost {
+        inherit system;
+        hostName = "perihelion";
+        hostModules = [ ];
+      };
+
+      # Tablet (nix-on-droid) - uses different configuration interface
+      tabletPkgs = import nixpkgs {
+        inherit tabletSystem;
+        overlays = [ nix-on-droid.overlays.default ];
+      };
+
+    in
+    {
+      # NixOS configurations
+      nixosConfigurations.perihelion = perihelionConfig;
+
+      # nix-on-droid configurations
+      nixOnDroidConfigurations.default = nix-on-droid.lib.nixOnDroidConfiguration {
+        pkgs = tabletPkgs;
+        modules = [ ./hosts/tablet/nix-on-droid.nix ];
+        extraSpecialArgs = { inherit koki nixvim; };
+      };
+
+      # Standalone home-manager (for both arches)
       homeConfigurations.litfill = home-manager.lib.homeManagerConfiguration {
         inherit (nixpkgs.legacyPackages.${system}) pkgs;
-        modules = [ mkHomeConfig ];
+        modules = [ homeModule ];
+      };
+
+      homeConfigurations.litfill-aarch64 = home-manager.lib.homeManagerConfiguration {
+        inherit (tabletPkgs) pkgs;
+        modules = [ homeModule ];
       };
     };
 }
