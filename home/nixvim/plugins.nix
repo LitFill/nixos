@@ -60,6 +60,10 @@
         ];
       };
     };
+    # web-devicons required by diffview, explicitly enabled to avoid warning
+    web-devicons = {
+      enable = true;
+    };
     neogit = {
       enable = true;
       settings.integrations.diffview = true;
