@@ -8,8 +8,7 @@
     environmentVariables = {
       EDITOR = "nvim";
       RUST_BACKTRACE = "1";
-      LEDGER_FILE = "/home/litfill/finance/2026.journal";
-      PNPM_HOME = "/home/litfill/.local/share/pnpm";
+      LEDGER_FILE = "${config.home.homeDirectory}/finance/2026.journal";
     };
     extraConfig =
       let
@@ -28,7 +27,7 @@
 
         source ~/.config/nushell/functions.nu
 
-        fastfetch #--iterm /home/litfill/Gambar/ojou-red-flowers-katana.jpg --logo-width 36
+        fastfetch #--iterm ${config.home.homeDirectory}/Gambar/ojou-red-flowers-katana.jpg --logo-width 36
       '';
     shellAliases = {
       # nushell calls external commands with `^`

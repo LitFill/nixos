@@ -1,4 +1,5 @@
 {
+  config,
   pkgs,
   lib,
   ...
@@ -48,16 +49,17 @@
         enable = true;
       })
   // {
-#    transparent = {
-#      enable = true;
-#      settings = {
-#        # optional: extra highlight groups to clear (e.g. plugin panels)
-#        extra_groups = [
-#          "NormalFloat"
-##          "NvimTreeNormal"
-#        ];
-#      };
-#    };
+    # transparent plugin - disabled by default (unfree license), enabled in desktop.nix
+    transparent = {
+      enable = false;
+      settings = {
+        # optional: extra highlight groups to clear (e.g. plugin panels)
+        extra_groups = [
+          "NormalFloat"
+          "NvimTreeNormal"
+        ];
+      };
+    };
     neogit = {
       enable = true;
       settings.integrations.diffview = true;

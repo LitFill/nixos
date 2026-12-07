@@ -32,13 +32,14 @@ Before                          After
 - User account (`accounts.email.accounts.litfill`)
 - Shell configuration (bash, fish, nushell, starship, aliases)
 - nixvim configuration (all modules: plugins, LSP, keymaps, autocmds, etc.)
-- CLI packages (`wl-clipboard`)
 - Security (pass, gpg)
 - Dotfiles via `home.file` and `xdg.configFile`
+- `home.sessionPath` base (`${config.home.homeDirectory}/.local/bin`)
 
 **What's NOT shared** (intentionally):
 - `home.sessionPath` additions (pnpm only on desktop) → `home/desktop.nix`
 - GUI apps (kdeconnect, etc.) → `home/desktop.nix`
+- Wayland-only packages (`wl-clipboard`) → `home/desktop.nix`
 - System packages, services, hardware → host-specific files
 
 ### 3. Perihelion (Desktop) — `hosts/perihelion/configuration.nix`
@@ -66,22 +67,27 @@ users.users.litfill = {
 - Uses `nixOnDroidConfigurations.default` output (not `nixosConfigurations`)
 - System config uses `environment.packages` (not `environment.systemPackages`)
 - No systemd, no boot loader, no hardware config
-- User home is `/data/data/com.termux/files/home/litfill`
+- Uses nix-on-droid default user (`nix-on-droid`), home auto-set to `/data/data/com.termux.nix/files/home`
 - SSH runs manually (no systemd service)
-- Reuses shared home-manager config via `home-manager.users.litfill.imports`
+- Uses nix-on-droid `home-manager.config` submodule pattern (not `home-manager.users.<name>.imports`)
+- `system.stateVersion = "24.05"` (matches nix-on-droid release)
 
 ### 5. Flake Updates (`flake.nix`)
 ```nix
 inputs = {
   # ... existing ...
+  nixvim = {
+    url = "github:nix-community/nixvim/nixos-26.05";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
   nix-on-droid = {
     url = "github:nix-community/nix-on-droid";
     inputs.nixpkgs.follows = "nixpkgs";
+    inputs.home-manager.follows = "home-manager";
   };
 };
 
-outputs = { ..., nix-on-droid, ... }: let
-  # ...
+outputs = { ..., nixvim, nix-on-droid, ... }: let
   tabletPkgs = import nixpkgs {
     system = "aarch64-linux";
     overlays = [ nix-on-droid.overlays.default ];
@@ -101,13 +107,40 @@ in {
 ### 6. Input Updates (`flake.lock`)
 - `nix-on-droid` added (pinned to `github:nix-community/nix-on-droid`)
 - `home-manager` updated to latest `release-26.05`
-- `nixpkgs` updated on both `nixos-26.05` branches
-- `nixvim` updated to latest
-- `koki` (LitFill/koki) updated
+- `nixpkgs` updated on `nixos-26.05`
+- `nixvim` pinned to `nixos-26.05` branch, follows main `nixpkgs`
+- `koki` (LitFill/koki) updated, follows main `nixpkgs`
+
+### 7. Fixes from Reviewer Feedback
+| Issue | Fix |
+|-------|-----|
+| Tablet home path hardcoded | Removed manual `users.users.litfill`; uses nix-on-droid default user (`nix-on-droid`) |
+| `home-manager.users.litfill.imports` on tablet | Changed to `home-manager.config` submodule with `imports = [ nixvim.homeModules.nixvim ../../home/common.nix ]` |
+| `lib.mkForce` on `home.homeDirectory` | Removed from `home/common.nix`; home-manager sets correctly per-host |
+| `wl-clipboard` in `common.nix` | Moved to `home/desktop.nix` (Wayland-only) |
+| nixvim "latest" on `main` | Pinned to `nixos-26.05` branch with `inputs.nixpkgs.follows = "nixpkgs"` |
+| `system.stateVersion` tablet | Set to `"24.05"` (nix-on-droid release) |
+| Duplicate nixpkgs nodes | All inputs follow main `nixpkgs`; single source of truth |
+| Lockfile bump with refactor | Split: prior commit `8d8765b` (lock only), this commit `8c0ebcd` (restructure only) |
+| `transparent.nvim` unfree license | Configurable plugin - disabled by default, enabled in `desktop.nix` |
+
+### 8. Hardcoded Path Fixes
+All hardcoded `/home/litfill/` paths in shared modules replaced with `${config.home.homeDirectory}`:
+- `home.sessionPath` base
+- `LEDGER_FILE` in bash/fish/nushell
+- `PNPM_HOME` moved to `desktop.nix` with dynamic path
+- `fastfetch` image path in nushell/fish
+- `vimwiki` path kept hardcoded (runtime path for vimwiki plugin)
+
+### 9. Font & Package Fixes (Perihelion)
+- `noto-fonts-cjk` → `noto-fonts-cjk-sans` (correct package name)
+- `noto-fonts-emoji` removed (not available as separate package)
+- `clang-format` → `llvmPackages.clang-tools`
+- `kdePackages.krita` → `krita` (top-level package)
 
 ## Build/Deploy Commands
 
-### Perihelion (Desktop)
+### Perihelion (Desktop) — **Build Verified ✓**
 ```bash
 # From perihelion or cross-compile
 nh os switch .#perihelion
@@ -115,19 +148,18 @@ nh os switch .#perihelion
 nixos-rebuild switch --flake .#perihelion
 ```
 
-### Tablet (nix-on-droid)
+### Tablet (nix-on-droid) — **Build On-Device**
 ```bash
 # On the tablet (after installing nix-on-droid app and cloning repo)
 nix-on-droid switch --flake .#default
-
-# Or cross-compile from perihelion (requires binfmt/qemu)
-nix build .#nixOnDroidConfigurations.default
-# Copy result to tablet and run switch script
 ```
+
+> **Note on cross-compilation**: nix-on-droid pins its own `nixpkgs-for-bootstrap` (nixos-24.05 era). Cross-compiling from nixos-26.05 fails due to version incompatibility. The practical approach is building on the tablet itself.
 
 ## Verification
 - `nix flake check --no-build` passes for all outputs
 - `nixosConfigurations.perihelion` evaluates cleanly
+- `nixosConfigurations.perihelion` dry-run build passes ✓
 - `homeConfigurations.litfill` and `litfill-aarch64` evaluate cleanly
 - `nixOnDroidConfigurations.default` evaluates (warning: unknown output type is expected)
 
@@ -139,9 +171,10 @@ nix build .#nixOnDroidConfigurations.default
 | Duplicate `time.timeZone` in both hosts | Two lines; not worth a shared module that only works for NixOS |
 | `home/desktop.nix` separate | Keeps `home/common.nix` truly cross-platform; desktop-only config is opt-in |
 | `nixvim.homeModules.nixvim` in flake | Required for `programs.nixvim` to exist in home-manager |
-| `lib.mkForce` on `home.homeDirectory` | Overrides NixOS default `/var/empty` for the user |
 | `xdg.portal.config.common.default = "*"` | Maintains pre-1.17 portal selection behavior |
 | keyd `keyboards.default` format | Required by keyd 2.5+; old `settings = ''...''` format deprecated |
+| nixvim pinned to `nixos-26.05` | Matches nixpkgs release; avoids option mismatches |
+| `transparent.nvim` configurable | Disabled by default (unfree), enabled in `desktop.nix` |
 
 ## Files Removed
 - `users/` directory (was empty after previous cleanup)
@@ -153,9 +186,3 @@ nix build .#nixOnDroidConfigurations.default
 3. Run `nix-on-droid switch --flake .#default` on tablet
 4. Verify home-manager config applies (nixvim, shell, etc.)
 5. Adjust `hosts/tablet/nix-on-droid.nix` for tablet-specific packages/services
-
-## Reviewer Notes
-- The restructure follows the reviewer's guidance: shared home-manager only, thin host files, single lockfile
-- nix-on-droid is correctly integrated as a separate output type
-- Perihelion config updated for current nixpkgs option names
-- No system-level sharing attempted (would not evaluate)

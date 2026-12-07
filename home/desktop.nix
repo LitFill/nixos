@@ -2,7 +2,7 @@
 {
   # Desktop-specific session path additions
   home.sessionPath = [
-    "/home/litfill/.local/share/pnpm"
+    "${config.home.homeDirectory}/.local/share/pnpm"
   ];
 
   # GUI-specific programs
@@ -14,6 +14,9 @@
     # Used by display manager
   };
 
+  # Enable transparent.nvim on desktop (unfree license)
+  programs.nixvim.plugins.transparent.enable = true;
+
   # Desktop-specific packages
   home.packages = with pkgs; [
     # GUI applications
@@ -23,4 +26,9 @@
     # Wayland clipboard
     wl-clipboard
   ];
+
+  # Desktop-specific session variables
+  home.sessionVariables = {
+    PNPM_HOME = "${config.home.homeDirectory}/.local/share/pnpm";
+  };
 }

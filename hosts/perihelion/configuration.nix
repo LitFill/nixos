@@ -47,8 +47,7 @@
   fonts.packages = with pkgs; [
     nerd-fonts.monaspace
     noto-fonts
-    noto-fonts-cjk
-    noto-fonts-emoji
+    noto-fonts-cjk-sans
   ];
 
   # System packages
@@ -61,7 +60,7 @@
     kdePackages.kdeconnect-kde
     kdePackages.dolphin
     kdePackages.konsole
-    kdePackages.krita
+    krita
 
     # Utils
     eza bat fd ripgrep ncdu btop
@@ -78,7 +77,7 @@
     fourmolu
     shfmt
     taplo
-    clang-format
+    llvmPackages.clang-tools
     rustfmt
 
     # Containers

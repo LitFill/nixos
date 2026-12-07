@@ -15,7 +15,7 @@
 
   # Session path - shared base, desktop.nix can add pnpm
   home.sessionPath = [
-    "/home/litfill/.local/bin"
+    "${config.home.homeDirectory}/.local/bin"
   ];
 
   imports = [
