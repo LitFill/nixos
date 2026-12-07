@@ -6,8 +6,6 @@
     address = "marrazzy54@gmail.com";
   };
 
-  home.username = "litfill";
-  home.homeDirectory = lib.mkForce "/home/litfill";
   home.stateVersion = "26.05";
 
   # Core tools

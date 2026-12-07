@@ -9,7 +9,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nixvim.url = "github:nix-community/nixvim";
+    nixvim = {
+      url = "github:nix-community/nixvim/nixos-26.05";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     koki.url = "github:LitFill/koki";
 
@@ -30,6 +33,8 @@
         imports = [
           nixvim.homeModules.nixvim
           ./home/common.nix
+          # nixvim nixpkgs source follows flake's nixpkgs
+          { programs.nixvim.nixpkgs.source = nixpkgs; }
         ];
       };
 

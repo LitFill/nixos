@@ -1,7 +1,7 @@
 { config, pkgs, lib, nixvim, koki, ... }:
 {
-  # nix-on-droid state version
-  system.stateVersion = "26.05";
+  # nix-on-droid state version (matches nix-on-droid release, not nixpkgs)
+  system.stateVersion = "24.05";
 
   # Hostname
   networking.hostName = "tablet";
@@ -39,30 +39,33 @@
     termux-api
   ];
 
-  # User configuration - minimal, let home-manager handle the rest
-  users.users.litfill = {
-    isNormalUser = true;
-    uid = 1000;
-    group = "litfill";
-    home = "/data/data/com.termux/files/home/litfill";  # nix-on-droid home
+  # Use nix-on-droid default user (nix-on-droid)
+  # Do NOT override user.uid/user.gid - let nix-on-droid detect from Android
+  user = {
+    userName = "nix-on-droid";
     shell = pkgs.nushell;
-    extraGroups = [ "wheel" "network" ];
   };
 
-  users.groups.litfill = {};
-
   # Home-manager configuration (shared)
+  # nix-on-droid uses home-manager.config (submodule), not home-manager.users.<name>
   home-manager = {
+    backupFileExtension = "hm-bak";
     useGlobalPkgs = true;
     useUserPackages = true;
-    users.litfill = {
-      imports = [
-        # nixvim home module
-        nixvim.homeModules.nixvim
-        # shared home config
-        ../../home/common.nix
-      ];
-    };
+
+    config =
+      { config, lib, pkgs, ... }:
+      {
+        # Home Manager state version matches nix-on-droid
+        home.stateVersion = "24.05";
+
+        imports = [
+          # nixvim home module
+          nixvim.homeModules.nixvim
+          # shared home config
+          ../../home/common.nix
+        ];
+      };
   };
 
   # SSH (run manually or via script, no systemd service)

@@ -19,5 +19,8 @@
     # GUI applications
     # kdePackages.kate
     # kdePackages.kdeconnect-kde
+
+    # Wayland clipboard
+    wl-clipboard
   ];
 }

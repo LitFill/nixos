@@ -1,6 +1,4 @@
 { pkgs, ... }:
 {
-  home.packages = [
-    pkgs.wl-clipboard
-  ];
+  home.packages = [ ];
 }

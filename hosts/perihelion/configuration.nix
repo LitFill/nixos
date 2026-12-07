@@ -11,6 +11,9 @@
   time.timeZone = "Asia/Jakarta";
   i18n.defaultLocale = "en_US.UTF-8";
 
+  # Allow unfree packages (e.g., transparent.nvim)
+  nixpkgs.config.allowUnfree = true;
+
   # Boot
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
