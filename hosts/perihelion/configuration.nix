@@ -1,4 +1,7 @@
-{ config, pkgs, koki, ... }:
+{
+  pkgs,
+  ...
+}:
 {
   imports = [
     # Hardware configuration
@@ -33,7 +36,7 @@
 
   # Desktop: Plasma 6 (Wayland)
   services.desktopManager.plasma6.enable = true;
-  services.xserver.enable = true;  # for XWayland
+  services.xserver.enable = true; # for XWayland
   services.displayManager.sddm.enable = true;
 
   # Wayland / KDE specific
@@ -53,7 +56,12 @@
   # System packages
   environment.systemPackages = with pkgs; [
     # Core
-    git curl wget htop btop neovim
+    git
+    curl
+    wget
+    htop
+    btop
+    neovim
 
     # KDE apps
     kdePackages.kate
@@ -63,7 +71,12 @@
     krita
 
     # Utils
-    eza bat fd ripgrep ncdu btop
+    eza
+    bat
+    fd
+    ripgrep
+    ncdu
+    btop
     difftastic
     yazi
     zoxide
@@ -132,11 +145,17 @@
   users.users.litfill = {
     isNormalUser = true;
     description = "LitFill";
-    extraGroups = [ "networkmanager" "wheel" ];
+    extraGroups = [
+      "networkmanager"
+      "wheel"
+    ];
   };
 
   # Nix settings
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nix.settings.experimental-features = [
+    "nix-command"
+    "flakes"
+  ];
   nix.settings.auto-optimise-store = true;
   nix.settings.max-jobs = 8;
 
