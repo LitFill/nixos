@@ -18,6 +18,7 @@
       url = "github:LitFill/koki";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
     nix-on-droid = {
       url = "github:nix-community/nix-on-droid";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -26,7 +27,15 @@
   };
 
   outputs =
-    { self, nixpkgs, home-manager, nixvim, koki, nix-on-droid, ... }:
+    {
+      self,
+      nixpkgs,
+      home-manager,
+      nixvim,
+      koki,
+      nix-on-droid,
+      ...
+    }:
     let
       system = "x86_64-linux";
       tabletSystem = "aarch64-linux";
@@ -42,7 +51,13 @@
       };
 
       # NixOS host config
-      mkNixosHost = { system, hostName, hostModules ? [ ], ... }@args:
+      mkNixosHost =
+        {
+          system,
+          hostName,
+          hostModules ? [ ],
+          ...
+        }:
         nixpkgs.lib.nixosSystem {
           inherit system;
           specialArgs = { inherit koki nixvim; };
@@ -82,16 +97,22 @@
         modules = [ ./hosts/tablet/nix-on-droid.nix ];
         extraSpecialArgs = { inherit koki nixvim; };
       };
-
       # Standalone home-manager (for both arches)
       homeConfigurations.litfill = home-manager.lib.homeManagerConfiguration {
         inherit (nixpkgs.legacyPackages.${system}) pkgs;
-        modules = [ homeModule ];
+        modules = [
+          homeModule
+          { home.username = "litfill"; home.homeDirectory = "/home/litfill"; }
+        ];
       };
 
       homeConfigurations.litfill-aarch64 = home-manager.lib.homeManagerConfiguration {
         inherit (tabletPkgs) pkgs;
-        modules = [ homeModule ];
+        modules = [
+          homeModule
+          { home.username = "litfill"; home.homeDirectory = "/data/data/com.termux.nix/files/home"; }
+        ];
       };
+
     };
 }
