@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   ...
 }:
 {
@@ -14,7 +15,8 @@
     extraConfig =
       let
         padding = "\n        ";
-        intercalate = builtins.concatStringsSep;
+        intercalate = lib.concatStringsSep;
+
         pathStr = map (p: ''"${p}"'') config.home.sessionPath;
         customPaths = intercalate padding pathStr;
       in

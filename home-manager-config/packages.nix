@@ -1,6 +1,5 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
+
 {
-  home.packages = [
-    pkgs.wl-clipboard
-  ];
+  home.packages = lib.lists.singleton pkgs.wl-clipboard;
 }

@@ -66,6 +66,7 @@
     todo-comments.enable = true;
     origami.enable = true;
     rainbow-delimiters.enable = true;
+    web-devicons.enable = true;
 
     render-markdown = {
       enable = true;
