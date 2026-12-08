@@ -17,7 +17,8 @@
     koki.url = "github:LitFill/koki";
   };
 
-  outputs = inputs:
+  outputs =
+    inputs:
     let
       system = "x86_64-linux";
     in
@@ -28,7 +29,6 @@
         modules = [
           inputs.home-manager.nixosModules.home-manager
           ./modules/features/home-manager/default.nix
-          { home-manager.users.litfill.imports = [ inputs.nixvim.homeModules.nixvim { programs.nixvim.nixpkgs = { source = inputs.nixpkgs; config.allowUnfree = true; }; } ]; }
           ./modules/hosts/perihelion/hostConfiguration.nix
           ./modules/systems/core/default.nix
           ./modules/systems/graphics/default.nix
@@ -40,7 +40,7 @@
 
       homeConfigurations.litfill = inputs.home-manager.lib.homeManagerConfiguration {
         inherit (inputs.nixpkgs.legacyPackages.${system}) pkgs;
-        modules = [ inputs.nixvim.homeModules.nixvim { programs.nixvim.nixpkgs = { source = inputs.nixpkgs; config.allowUnfree = true; }; } ./modules/features/home-manager/default.nix ];
+        modules = [ (import ./modules/features/home-manager/user.nix { inherit inputs; }) ];
       };
     };
 }
