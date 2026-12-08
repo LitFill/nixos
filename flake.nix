@@ -29,7 +29,11 @@
         modules = [
           inputs.home-manager.nixosModules.home-manager
           ./modules/features/home-manager/default.nix
-          ./modules/hosts/perihelion/hostConfiguration.nix
+          ./modules/hosts/perihelion/default.nix
+          ./modules/hosts/perihelion/hardware.nix
+          ./modules/hosts/perihelion/keyd.nix
+          ./modules/hosts/perihelion/nix-ld.nix
+          ./modules/users/litfill.nix
           ./modules/systems/core/default.nix
           ./modules/systems/graphics/default.nix
           ./modules/systems/networking/default.nix
