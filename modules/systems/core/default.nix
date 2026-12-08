@@ -76,6 +76,4 @@
     kdePackages.kdialog
     krita
   ];
-
-  # This value determines the NixOS
 }

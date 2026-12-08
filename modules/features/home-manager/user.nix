@@ -3,18 +3,16 @@
 {
   imports = [
     inputs.nixvim.homeModules.nixvim
-    {
-      programs.nixvim.nixpkgs = {
-        source = inputs.nixpkgs;
-        config.allowUnfree = true;
-      };
-    }
     ../../../home-manager-config/git.nix
     ../../../home-manager-config/shell.nix
     ../../../home-manager-config/nixvim.nix
     ../../../home-manager-config/packages.nix
     ../../../home-manager-config/security.nix
   ];
+  programs.nixvim.nixpkgs = {
+    source = inputs.nixpkgs;
+    config.allowUnfree = true;
+  };
 
   home.username = "litfill";
   home.homeDirectory = "/home/litfill";

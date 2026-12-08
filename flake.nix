@@ -42,6 +42,18 @@
         ];
       };
 
+      formatter.${system} =
+        let
+          pkgs = inputs.nixpkgs.legacyPackages.${system};
+        in
+        pkgs.writeShellScriptBin "nix-fmt" ''
+          if [ "$#" -eq 0 ]; then
+            find . -name '*.nix' -not -path './.git/*' -print0 | xargs -0 ${pkgs.nixfmt}/bin/nixfmt
+          else
+            exec ${pkgs.nixfmt}/bin/nixfmt "$@"
+          fi
+        '';
+
       homeConfigurations.litfill = inputs.home-manager.lib.homeManagerConfiguration {
         inherit (inputs.nixpkgs.legacyPackages.${system}) pkgs;
         modules = [ (import ./modules/features/home-manager/user.nix { inherit inputs; }) ];

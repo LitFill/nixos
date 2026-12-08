@@ -31,5 +31,8 @@
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
   hardware.cpu.intel.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
+  # Explicit: the generated hardware-configuration.nix imported
+  # not-detected.nix, which defaulted this to true. Spelled out here so
+  # regenerating this file cannot silently drop firmware/microcode.
   hardware.enableRedistributableFirmware = true;
 }
