@@ -6,6 +6,8 @@
 {
   programs.nushell = {
     enable = true;
+    # Keep pre-26.11 behavior explicitly (new default is true); revisit deliberately.
+    loadSessionVariables = false;
     environmentVariables = {
       EDITOR = "nvim";
       RUST_BACKTRACE = "1";
