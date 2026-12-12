@@ -88,7 +88,7 @@
       };
 
       nixOnDroidConfigurations = {
-        tablet = mkDroid { hostName = "tablet"; };
+        wismegas = mkDroid { hostName = "wismegas"; };
       };
 
       formatter.x86_64-linux = inputs.nixpkgs.legacyPackages.x86_64-linux.nixfmt-tree;
