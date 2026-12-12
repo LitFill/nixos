@@ -77,9 +77,13 @@
         inputs.nix-on-droid.lib.nixOnDroidConfiguration {
           pkgs = import inputs.nixpkgs {
             inherit system;
+            config.allowUnfree = true;
             overlays = [ inputs.nix-on-droid.overlays.default ];
           };
-          modules = [ ./hosts/${hostName}/nix-on-droid.nix ];
+          modules = [
+            ./hosts/${hostName}/nix-on-droid.nix
+            ./modules/shared/timezone.nix
+          ];
           extraSpecialArgs = {
             inherit inputs;
             inherit (inputs) nixvim nixpkgs koki;

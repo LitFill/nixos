@@ -16,15 +16,13 @@
   # the kernel nodename is the Android device's. HOSTNAME covers prompts/$HOSTNAME.
   environment.sessionVariables.HOSTNAME = "wismaitix";
 
-  # Timezone (duplicate from perihelion - two lines, no shared module)
-  time.timeZone = "Asia/Jakarta";
 
   nix.extraOptions = ''
     extra-experimental-features = nix-command flakes pipe-operators
     extra-substituters = https://cache.nixos.org https://nix-on-droid.cachix.org
-    trusted-public-keys = cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= nix-on-droid.cachix.org-1:56snoMJTXmDRC1Ei24CmKoUqvHJ9XCp+nidK7qkMQrU=
-    max-jobs = auto
-    cores = 0
+    extra-trusted-public-keys = cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= nix-on-droid.cachix.org-1:56snoMJTXmDRC1Ei24CmKoUqvHJ9XCp+nidK7qkMQrU=
+    max-jobs = 1
+    cores = 4
   '';
   # Use nix-on-droid default user (nix-on-droid)
   # Do NOT override user.uid/user.gid - let nix-on-droid detect from Android
@@ -68,7 +66,7 @@
 
         # xterm-kitty terminfo (ssh client falls back to xterm-256color without it)
         home.file.".terminfo/x/xterm-kitty".source =
-          "${pkgs.kitty}/share/terminfo/x/xterm-kitty";
+          "${pkgs.kitty.terminfo}/share/terminfo/x/xterm-kitty";
 
         # nix-on-droid has no systemd/TUN: tailscale runs in userspace mode,
         # sshd runs manually. Both via ~/.local/bin/start-{tailscale,sshd}.
@@ -76,15 +74,16 @@
           Port 8022
           ListenAddress 127.0.0.1
           HostKey ${config.home.homeDirectory}/.config/wismaitix/ssh_host_ed25519_key
-          HostKey ${config.home.homeDirectory}/.config/wismaitix/ssh_host_rsa_key
           AuthorizedKeysFile ${config.home.homeDirectory}/.config/wismaitix/authorized_keys
           PidFile ${config.home.homeDirectory}/.local/state/wismaitix/sshd.pid
           PasswordAuthentication no
           PubkeyAuthentication yes
           AuthenticationMethods publickey
+          AllowUsers nix-on-droid
+          MaxAuthTries 3
           PermitRootLogin no
           UsePAM no
-          StrictModes no
+          StrictModes yes
         '';
 
         home.file.".local/bin/start-sshd" = {
@@ -94,8 +93,7 @@
             set -eu
             dir="$HOME/.config/wismaitix"
             mkdir -p "$dir" "$HOME/.local/state/wismaitix"
-            [ -f "$dir/ssh_host_ed25519_key" ] || ssh-keygen -t ed25519 -f "$dir/ssh_host_ed25519_key" -N "" -q
-            [ -f "$dir/ssh_host_rsa_key" ] || ssh-keygen -t rsa -b 4096 -f "$dir/ssh_host_rsa_key" -N "" -q
+            [ -f "$dir/ssh_host_ed25519_key" ] || ${pkgs.openssh}/bin/ssh-keygen -t ed25519 -f "$dir/ssh_host_ed25519_key" -N "" -q
             echo "sshd on 8022, keys in $dir (add your pubkey to authorized_keys)"
             exec ${pkgs.openssh}/bin/sshd -f "$dir/sshd_config" -D -e
           '';
@@ -109,14 +107,14 @@
             state="$HOME/.local/state/tailscale"
             mkdir -p "$state"
             sock="$state/tailscaled.sock"
-            if ! tailscale --socket="$sock" status >/dev/null 2>&1; then
-              nohup tailscaled --tun=userspace-networking \
+            if ! ${pkgs.tailscale}/bin/tailscale --socket="$sock" status >/dev/null 2>&1; then
+              nohup ${pkgs.tailscale}/bin/tailscaled --tun=userspace-networking \
                 --state="$state/tailscaled.state" --socket="$sock" \
                 --socks5-server=127.0.0.1:1055 \
                 >"$state/tailscaled.log" 2>&1 &
               sleep 2
             fi
-            exec tailscale --socket="$sock" up --hostname=wismaitix --accept-dns=false "$@"
+            exec ${pkgs.tailscale}/bin/tailscale --socket="$sock" up --hostname=wismaitix --accept-dns=false "$@"
           '';
         };
 
@@ -126,9 +124,29 @@
           text = ''
             #!/bin/sh
             set -u
-            command -v termux-wake-lock >/dev/null 2>&1 && termux-wake-lock || true
+            if command -v termux-wake-lock >/dev/null 2>&1; then
+              termux-wake-lock || true
+            else
+              echo "termux-wake-lock not found; wakelock NOT held" >&2
+            fi
+            state="$HOME/.local/state/tailscale"
+            mkdir -p "$state"
+            sock="$state/tailscaled.sock"
+            # supervise tailscaled itself (foreground loop, one instance)
             (while true; do
-               "$HOME/.local/bin/start-tailscale" || true
+               ${pkgs.tailscale}/bin/tailscaled --tun=userspace-networking \
+                 --state="$state/tailscaled.state" --socket="$sock" \
+                 --socks5-server=127.0.0.1:1055 >>"$state/tailscaled.log" 2>&1
+               sleep 5
+             done) &
+            # bring the backend up once it's responding, then only re-up if not Running
+            (sleep 2
+             while true; do
+               case "$(${pkgs.tailscale}/bin/tailscale --socket="$sock" status --json 2>/dev/null)" in
+                 *'"BackendState": "Running"'*) ;;
+                 *) ${pkgs.tailscale}/bin/tailscale --socket="$sock" up \
+                      --hostname=wismaitix --accept-dns=false || true ;;
+               esac
                sleep 30
              done) &
             while true; do
@@ -144,7 +162,9 @@
           text = ''
             #!/bin/sh
             set -eu
-            nix-collect-garbage -d
+            # keep 7d of generations for rollback; -d would delete all of them
+            nix-collect-garbage --delete-older-than 7d
+            : > "$HOME/.local/state/tailscale/tailscaled.log" 2>/dev/null || true
             df -h "$HOME" | tail -1
           '';
         };

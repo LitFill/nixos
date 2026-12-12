@@ -9,14 +9,13 @@
     ../../modules/users/litfill.nix
     ../../modules/systems/core/default.nix
     ../../modules/systems/desktop.nix
+    ../../modules/shared/timezone.nix
   ];
 
   # Bootloader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
-  # Time zone.
-  time.timeZone = "Asia/Jakarta";
 
   # Internationalisation.
   i18n.defaultLocale = "id_ID.UTF-8";
