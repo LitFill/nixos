@@ -47,12 +47,11 @@
     fourmolu
     shfmt
     taplo
-    clang-format
+    clang-tools
     rustfmt
 
     # Misc
     fastfetch
-    termux-api
   ];
 
   # Use nix-on-droid default user (nix-on-droid)
