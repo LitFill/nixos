@@ -62,6 +62,14 @@
           mkdir -p "$HOME/.local/state/nix/profiles/channels"
         '';
 
+        # sshd sessions only get /usr/bin:/bin; put HM profile bin on PATH
+        # (fixes zoxide/fastfetch/git "not found" over ssh)
+        home.sessionPath = [ "${config.home.homeDirectory}/.nix-profile/bin" ];
+
+        # xterm-kitty terminfo (ssh client falls back to xterm-256color without it)
+        home.file.".terminfo/x/xterm-kitty".source =
+          "${pkgs.kitty}/share/terminfo/x/xterm-kitty";
+
         # nix-on-droid has no systemd/TUN: tailscale runs in userspace mode,
         # sshd runs manually. Both via ~/.local/bin/start-{tailscale,sshd}.
         xdg.configFile."wismaitix/sshd_config".text = ''
