@@ -53,7 +53,7 @@
         home.stateVersion = lib.mkForce "24.05";
         programs.password-store.settings.PASSWORD_STORE_DIR = "${config.xdg.dataHome}/password-store";
 
-        home.packages = [ pkgs.tailscale ];
+        home.packages = [ pkgs.tailscale pkgs.util-linux ];
 
         # ~/.nix-defexpr/channels is a symlink to this dir; nix warns if it's missing
         home.activation.makeDefexprChannels = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
