@@ -1,3 +1,5 @@
+{ config, ... }:
+
 {
   imports = [
     ./shell/bash.nix
@@ -17,8 +19,8 @@
   home.sessionVariables = {
     EDITOR = "nvim";
     RUST_BACKTRACE = "1";
-    LEDGER_FILE = "/home/litfill/finance/2026.journal";
-    PNPM_HOME = "/home/litfill/.local/share/pnpm";
+    LEDGER_FILE = "${config.home.homeDirectory}/finance/2026.journal";
+    PNPM_HOME = "${config.home.homeDirectory}/.local/share/pnpm";
   };
 
   programs.carapace = {

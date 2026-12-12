@@ -35,9 +35,23 @@
 
   networking.hostName = "perihelion";
 
-  nix.settings.trusted-users = [
-    "litfill"
-  ];
+  nix.settings = {
+    trusted-users = [
+      "litfill"
+    ];
+    # Building wismegas (nix-on-droid, aarch64) from this x86_64 host:
+    # emulation for native aarch64 builds plus the nix-on-droid cache,
+    # which holds the prebuilt proot-termux-static binary the wismegas
+    # generation hardcodes (no substituter can build it locally).
+    extra-substituters = [
+      "https://nix-on-droid.cachix.org"
+    ];
+    trusted-public-keys = [
+      "nix-on-droid.cachix.org-1:56snoMJTXmDRC1Ei24CmKoUqvHJ9XCp+nidK7qkMQrU="
+    ];
+  };
+
+  boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
 
   # This value determines the NixOS release from which the default settings for
   # stateful data, like file locations and database versions on your system

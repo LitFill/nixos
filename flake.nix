@@ -1,6 +1,18 @@
 {
   description = "NixOS configs (multi-host)";
 
+  # Applied when building from a desktop (e.g. wismegas's activationPackage
+  # on perihelion); perihelion also carries these in nix.settings.
+  # `nix build` needs `--accept-flake-config` from an untrusted user.
+  nixConfig = {
+    extra-substituters = [
+      "https://nix-on-droid.cachix.org"
+    ];
+    extra-trusted-public-keys = [
+      "nix-on-droid.cachix.org-1:56snoMJTXmDRC1Ei24CmKoUqvHJ9XCp+nidK7qkMQrU="
+    ];
+  };
+
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
