@@ -1,5 +1,5 @@
 {
-  description = "NixOS config for perihelion";
+  description = "NixOS configs (multi-host)";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
@@ -20,33 +20,62 @@
   outputs =
     inputs:
     let
-      system = "x86_64-linux";
+      # Shared home-manager module, parameterised only by the per-host
+      # home directory. Reused by every NixOS host below and by the
+      # standalone homeConfigurations.
+      mkHome =
+        { homeDirectory }:
+        {
+          imports = [ ./home/common.nix ];
+          home.username = "litfill";
+          home.homeDirectory = homeDirectory;
+        };
+
+      # Multi-host factory: a host is hosts/<hostName>/default.nix, which imports shared modules/ it needs. Add a host: create that dir + one mkNixosHost entry below.
+      mkNixosHost =
+        {
+          system,
+          hostName,
+          homeDirectory,
+        }:
+        inputs.nixpkgs.lib.nixosSystem {
+          inherit system;
+          specialArgs = {
+            inherit inputs;
+            nixvim = inputs.nixvim;
+            nixpkgs = inputs.nixpkgs;
+          };
+          modules = [
+            inputs.home-manager.nixosModules.home-manager
+            ./hosts/${hostName}/default.nix
+            {
+              home-manager.useGlobalPkgs = true;
+              home-manager.useUserPackages = true;
+              home-manager.extraSpecialArgs = {
+                inherit (inputs) nixvim nixpkgs;
+              };
+              home-manager.users.litfill = mkHome { inherit homeDirectory; };
+            }
+          ];
+        };
     in
     {
-      nixosConfigurations.perihelion = inputs.nixpkgs.lib.nixosSystem {
-        inherit system;
-        specialArgs = { inherit inputs; };
-        modules = [
-          inputs.home-manager.nixosModules.home-manager
-          ./modules/features/home-manager/default.nix
-          ./modules/hosts/perihelion/default.nix
-          ./modules/hosts/perihelion/hardware.nix
-          ./modules/hosts/perihelion/keyd.nix
-          ./modules/hosts/perihelion/nix-ld.nix
-          ./modules/users/litfill.nix
-          ./modules/systems/core/default.nix
-          ./modules/systems/graphics/default.nix
-          ./modules/systems/networking/default.nix
-          ./modules/systems/audio/default.nix
-          ./modules/systems/printing/default.nix
-        ];
+      nixosConfigurations = {
+        perihelion = mkNixosHost {
+          system = "x86_64-linux";
+          hostName = "perihelion";
+          homeDirectory = "/home/litfill";
+        };
       };
 
-      formatter.${system} = inputs.nixpkgs.legacyPackages.${system}.nixfmt-tree;
+      formatter.x86_64-linux = inputs.nixpkgs.legacyPackages.x86_64-linux.nixfmt-tree;
 
       homeConfigurations.litfill = inputs.home-manager.lib.homeManagerConfiguration {
-        inherit (inputs.nixpkgs.legacyPackages.${system}) pkgs;
-        modules = [ (import ./modules/features/home-manager/user.nix { inherit inputs; }) ];
+        pkgs = inputs.nixpkgs.legacyPackages.x86_64-linux;
+        extraSpecialArgs = {
+          inherit (inputs) nixvim nixpkgs;
+        };
+        modules = [ (mkHome { homeDirectory = "/home/litfill"; }) ];
       };
     };
 }

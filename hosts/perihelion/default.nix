@@ -1,6 +1,18 @@
 { ... }:
 
 {
+  imports = [
+    ./hardware.nix
+    ./keyd.nix
+    ./nix-ld.nix
+    ./graphics.nix
+    ../../modules/users/litfill.nix
+    ../../modules/systems/core/default.nix
+    ../../modules/systems/networking/default.nix
+    ../../modules/systems/audio/default.nix
+    ../../modules/systems/printing/default.nix
+  ];
+
   # Bootloader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
