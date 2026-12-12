@@ -56,10 +56,10 @@
         xdg.configFile."wismaitix/sshd_config".text = ''
           Port 8022
           ListenAddress 0.0.0.0
-          HostKey %h/.config/wismaitix/ssh_host_ed25519_key
-          HostKey %h/.config/wismaitix/ssh_host_rsa_key
-          AuthorizedKeysFile %h/.config/wismaitix/authorized_keys
-          PidFile %h/.local/state/wismaitix/sshd.pid
+          HostKey ${config.home.homeDirectory}/.config/wismaitix/ssh_host_ed25519_key
+          HostKey ${config.home.homeDirectory}/.config/wismaitix/ssh_host_rsa_key
+          AuthorizedKeysFile ${config.home.homeDirectory}/.config/wismaitix/authorized_keys
+          PidFile ${config.home.homeDirectory}/.local/state/wismaitix/sshd.pid
           PasswordAuthentication no
           PubkeyAuthentication yes
           AuthenticationMethods publickey
