@@ -79,6 +79,7 @@
       {
         # Home Manager state version matches nix-on-droid
         home.stateVersion = lib.mkForce "24.05";
+        programs.password-store.settings.PASSWORD_STORE_DIR = "${config.xdg.dataHome}/password-store";
 
         imports = [
           # shared home config
