@@ -78,7 +78,7 @@
             [ -f "$dir/ssh_host_ed25519_key" ] || ssh-keygen -t ed25519 -f "$dir/ssh_host_ed25519_key" -N "" -q
             [ -f "$dir/ssh_host_rsa_key" ] || ssh-keygen -t rsa -b 4096 -f "$dir/ssh_host_rsa_key" -N "" -q
             echo "sshd on 8022, keys in $dir (add your pubkey to authorized_keys)"
-            exec sshd -f "$dir/sshd_config" -D -e
+            exec ${pkgs.openssh}/bin/sshd -f "$dir/sshd_config" -D -e
           '';
         };
 
