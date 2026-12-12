@@ -57,8 +57,10 @@
 
         home.packages = [ pkgs.tailscale ];
 
-        # silence nix warning: default NIX_PATH includes ~/.nix-defexpr/channels
-        home.file.".nix-defexpr/channels/.keep".text = "";
+        # ~/.nix-defexpr/channels is a symlink to this dir; nix warns if it's missing
+        home.activation.makeDefexprChannels = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+          mkdir -p "$HOME/.local/state/nix/profiles/channels"
+        '';
 
         # nix-on-droid has no systemd/TUN: tailscale runs in userspace mode,
         # sshd runs manually. Both via ~/.local/bin/start-{tailscale,sshd}.
