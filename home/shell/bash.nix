@@ -11,13 +11,6 @@
     historySize = 10000;
     historyFileSize = 100000;
 
-    sessionVariables = {
-      EDITOR = "nvim";
-      RUST_BACKTRACE = "1";
-      LEDGER_FILE = "/home/litfill/finance/2026.journal";
-      PNPM_HOME = "/home/litfill/.local/share/pnpm";
-    };
-
     initExtra = ''
       # vi editing mode, matching nushell's edit_mode = "vi"
       set -o vi

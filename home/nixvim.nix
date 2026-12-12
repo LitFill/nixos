@@ -6,8 +6,12 @@
     viAlias = true;
 
     imports = [
-      ./nixvim/base.nix
-      ./nixvim/profiles/default.nix
+      ./nixvim/options.nix
+      ./nixvim/lsp.nix
+      ./nixvim/plugins.nix
+      ./nixvim/keymaps.nix
+      ./nixvim/autocmds.nix
+      ./nixvim/extra.nix
     ];
 
     filetype.extension = {

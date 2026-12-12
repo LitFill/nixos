@@ -6,14 +6,8 @@
 {
   programs.nushell = {
     enable = true;
-    # Keep pre-26.11 behavior explicitly (new default is true); revisit deliberately.
-    loadSessionVariables = false;
-    environmentVariables = {
-      EDITOR = "nvim";
-      RUST_BACKTRACE = "1";
-      LEDGER_FILE = "/home/litfill/finance/2026.journal";
-      PNPM_HOME = "/home/litfill/.local/share/pnpm";
-    };
+    # Load home.sessionVariables (shell.nix) — the 26.11 default, now explicit.
+    loadSessionVariables = true;
     extraConfig =
       let
         padding = "\n        ";
@@ -34,16 +28,6 @@
 
         fastfetch #--iterm /home/litfill/Gambar/ojou-red-flowers-katana.jpg --logo-width 36
       '';
-    shellAliases = {
-      # nushell calls external commands with `^`
-      passgen = "^pass generate";
-      passotp = "^pass otp";
-      passls = "^pass ls";
-      passshow = "^pass show";
-      passedit = "^pass edit";
-      passinsert = "^pass insert";
-      passgrep = "^pass grep";
-    };
     settings = {
       table = {
         mode = "light";

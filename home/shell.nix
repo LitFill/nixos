@@ -12,6 +12,15 @@
   home.shell.enableFishIntegration = true;
   home.shell.enableNushellIntegration = true;
 
+  # Single source for shell environment; exported to bash, fish and nushell
+  # (nushell via loadSessionVariables, the 26.11 default).
+  home.sessionVariables = {
+    EDITOR = "nvim";
+    RUST_BACKTRACE = "1";
+    LEDGER_FILE = "/home/litfill/finance/2026.journal";
+    PNPM_HOME = "/home/litfill/.local/share/pnpm";
+  };
+
   programs.carapace = {
     enable = true;
     enableBashIntegration = true;
@@ -23,6 +32,10 @@
     enable = true;
     enableBashIntegration = true;
     enableFishIntegration = true;
+    # fzf 0.75's nushell completion uses `str lowercase` (nu >= 0.114);
+    # nixpkgs nushell is 0.112.2, so sourcing it fails at startup.
+    # Re-enable when nushell >= 0.114 lands in nixpkgs.
+    enableNushellIntegration = false;
     defaultCommand = "fd --type f --hidden --follow --exclude .git";
     fileWidget.command = "fd --type f --hidden --follow --exclude .git";
     changeDirWidget.command = "fd --type d --hidden --follow --exclude .git";

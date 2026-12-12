@@ -29,46 +29,22 @@
   # get the system library dir through the environment instead.
   environment.sessionVariables.LD_LIBRARY_PATH = [ "/run/current-system/sw/lib" ];
 
-  # List packages installed in system profile. To search, run:
-  # $ nix search wget
+  # Host-bound system packages only; portable CLI tools live in
+  # home/packages.nix (shared with nix-on-droid).
   environment.systemPackages = with pkgs; [
-    aria2
-    bat
-    btop
-    curl
-    difftastic
-    eza
-    fastfetch
-    fd
-    file
-    fzf
-    git
-    glow
-    gnupg
     imv
     iotop
     lm_sensors
     mpv
-    ncdu
     nerd-fonts.monaspace
     nethogs
     nh
     niri
     nix-output-monitor
-    nixfmt
-    pass
     passExtensions.pass-otp
-    ripgrep
-    rsync
-    sd
-    shellcheck
     tailscale
-    tealdeer
-    tmux
-    wget
     wayland
     wezterm
-    yazi
 
     # koka package manager (github:LitFill/koki)
     inputs.koki.packages.${pkgs.stdenv.hostPlatform.system}.default

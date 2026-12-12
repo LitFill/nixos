@@ -8,9 +8,7 @@
     ./graphics.nix
     ../../modules/users/litfill.nix
     ../../modules/systems/core/default.nix
-    ../../modules/systems/networking/default.nix
-    ../../modules/systems/audio/default.nix
-    ../../modules/systems/printing/default.nix
+    ../../modules/systems/desktop.nix
   ];
 
   # Bootloader.

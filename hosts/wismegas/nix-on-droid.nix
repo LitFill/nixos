@@ -16,44 +16,6 @@
   # Timezone (duplicate from perihelion - two lines, no shared module)
   time.timeZone = "Asia/Jakarta";
 
-  # Packages for the nix-on-droid environment
-  # Note: uses environment.packages not environment.systemPackages
-  environment.packages = with pkgs; [
-    # Core CLI
-    git
-    curl
-    wget
-    htop
-    btop
-    neovim
-
-    # Terminal tools
-    eza
-    bat
-    fd
-    ripgrep
-    ncdu
-    btop
-    difftastic
-    yazi
-    zoxide
-    fzf
-    carapace
-
-    # Development
-    nixfmt
-    nixpkgs-fmt
-    stylua
-    fourmolu
-    shfmt
-    taplo
-    clang-tools
-    rustfmt
-
-    # Misc
-    fastfetch
-  ];
-
   # Use nix-on-droid default user (nix-on-droid)
   # Do NOT override user.uid/user.gid - let nix-on-droid detect from Android
   user = {

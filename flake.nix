@@ -65,10 +65,13 @@
           ];
         };
       mkDroid =
-        { hostName }:
+        {
+          hostName,
+          system ? "aarch64-linux",
+        }:
         inputs.nix-on-droid.lib.nixOnDroidConfiguration {
           pkgs = import inputs.nixpkgs {
-            system = "aarch64-linux";
+            inherit system;
             overlays = [ inputs.nix-on-droid.overlays.default ];
           };
           modules = [ ./hosts/${hostName}/nix-on-droid.nix ];
@@ -88,7 +91,10 @@
       };
 
       nixOnDroidConfigurations = {
-        wismegas = mkDroid { hostName = "wismegas"; };
+        wismegas = mkDroid {
+          hostName = "wismegas";
+          system = "aarch64-linux";
+        };
       };
 
       formatter.x86_64-linux = inputs.nixpkgs.legacyPackages.x86_64-linux.nixfmt-tree;

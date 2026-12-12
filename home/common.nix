@@ -33,7 +33,6 @@
   programs.home-manager.enable = true;
   fonts.fontconfig.enable = true;
 
-  home.shell.enableNushellIntegration = true;
   home.sessionPath = [
     "${config.home.homeDirectory}/.local/bin"
     "${config.home.homeDirectory}/.local/share/pnpm"
