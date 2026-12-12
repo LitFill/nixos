@@ -16,6 +16,9 @@
   # Timezone (duplicate from perihelion - two lines, no shared module)
   time.timeZone = "Asia/Jakarta";
 
+  nix.extraOptions = ''
+    extra-experimental-features = nix-command flakes pipe-operators
+  '';
   # Use nix-on-droid default user (nix-on-droid)
   # Do NOT override user.uid/user.gid - let nix-on-droid detect from Android
   user = {
