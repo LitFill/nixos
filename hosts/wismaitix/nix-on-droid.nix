@@ -31,7 +31,9 @@
   # Do NOT override user.uid/user.gid - let nix-on-droid detect from Android
   user = {
     userName = "nix-on-droid";
-    shell = pkgs.nushell;
+    # bare pkgs.nushell puts the store dir in /etc/passwd; sshd refuses
+    # users whose shell isn't executable
+    shell = "${pkgs.nushell}/bin/nu";
   };
 
   # Home-manager configuration (shared)
