@@ -26,7 +26,7 @@
 
         source ~/.config/nushell/functions.nu
 
-        fastfetch #--iterm /home/litfill/Gambar/ojou-red-flowers-katana.jpg --logo-width 36
+        do -i { fastfetch } # no-op over ssh (fastfetch not on sshd PATH)
       '';
     settings = {
       table = {
