@@ -39,9 +39,9 @@
     trusted-users = [
       "litfill"
     ];
-    # Building wismegas (nix-on-droid, aarch64) from this x86_64 host:
+    # Building wismaitix (nix-on-droid, aarch64) from this x86_64 host:
     # emulation for native aarch64 builds plus the nix-on-droid cache,
-    # which holds the prebuilt proot-termux-static binary the wismegas
+    # which holds the prebuilt proot-termux-static binary the wismaitix
     # generation hardcodes (no substituter can build it locally).
     extra-substituters = [
       "https://nix-on-droid.cachix.org"

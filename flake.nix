@@ -91,8 +91,8 @@
       };
 
       nixOnDroidConfigurations = {
-        wismegas = mkDroid {
-          hostName = "wismegas";
+        wismaitix = mkDroid {
+          hostName = "wismaitix";
           system = "aarch64-linux";
         };
       };

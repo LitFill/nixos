@@ -1,0 +1,114 @@
+{
+  config,
+  pkgs,
+  lib,
+  nixvim,
+  nixpkgs,
+  koki,
+  ...
+}:
+{
+  # nix-on-droid state version (matches nix-on-droid release, not nixpkgs)
+  system.stateVersion = "24.05";
+
+  # Hostname
+  # nix-on-droid has no networking.hostName option (only hosts/extraHosts/hostFiles);
+  # the kernel nodename is the Android device's. HOSTNAME covers prompts/$HOSTNAME.
+  environment.sessionVariables.HOSTNAME = "wismaitix";
+
+  # Timezone (duplicate from perihelion - two lines, no shared module)
+  time.timeZone = "Asia/Jakarta";
+
+  nix.extraOptions = ''
+    extra-experimental-features = nix-command flakes pipe-operators
+  '';
+  # Use nix-on-droid default user (nix-on-droid)
+  # Do NOT override user.uid/user.gid - let nix-on-droid detect from Android
+  user = {
+    userName = "nix-on-droid";
+    shell = pkgs.nushell;
+  };
+
+  # Home-manager configuration (shared)
+  # nix-on-droid uses home-manager.config (submodule), not home-manager.users.<name>
+  home-manager = {
+    backupFileExtension = "hm-bak";
+    extraSpecialArgs = { inherit nixvim nixpkgs; };
+    useGlobalPkgs = true;
+    useUserPackages = true;
+
+    config =
+      {
+        config,
+        lib,
+        pkgs,
+        ...
+      }:
+      {
+        # Home Manager state version matches nix-on-droid
+        home.stateVersion = lib.mkForce "24.05";
+        programs.password-store.settings.PASSWORD_STORE_DIR = "${config.xdg.dataHome}/password-store";
+
+        home.packages = [ pkgs.tailscale ];
+
+        # nix-on-droid has no systemd/TUN: tailscale runs in userspace mode,
+        # sshd runs manually. Both via ~/.local/bin/start-{tailscale,sshd}.
+        xdg.configFile."wismaitix/sshd_config".text = ''
+          Port 8022
+          ListenAddress 0.0.0.0
+          HostKey %h/.config/wismaitix/ssh_host_ed25519_key
+          HostKey %h/.config/wismaitix/ssh_host_rsa_key
+          AuthorizedKeysFile %h/.config/wismaitix/authorized_keys
+          PidFile %h/.local/state/wismaitix/sshd.pid
+          PasswordAuthentication no
+          PubkeyAuthentication yes
+          AuthenticationMethods publickey
+          PermitRootLogin no
+          UsePAM no
+          StrictModes no
+        '';
+
+        home.file.".local/bin/start-sshd" = {
+          executable = true;
+          text = ''
+            #!/bin/sh
+            set -eu
+            dir="$HOME/.config/wismaitix"
+            mkdir -p "$dir" "$HOME/.local/state/wismaitix"
+            [ -f "$dir/ssh_host_ed25519_key" ] || ssh-keygen -t ed25519 -f "$dir/ssh_host_ed25519_key" -N "" -q
+            [ -f "$dir/ssh_host_rsa_key" ] || ssh-keygen -t rsa -b 4096 -f "$dir/ssh_host_rsa_key" -N "" -q
+            echo "sshd on 8022, keys in $dir (add your pubkey to authorized_keys)"
+            exec sshd -f "$dir/sshd_config" -D -e
+          '';
+        };
+
+        home.file.".local/bin/start-tailscale" = {
+          executable = true;
+          text = ''
+            #!/bin/sh
+            set -eu
+            state="$HOME/.local/state/tailscale"
+            mkdir -p "$state"
+            sock="$state/tailscaled.sock"
+            if ! tailscale --socket="$sock" status >/dev/null 2>&1; then
+              nohup tailscaled --tun=userspace-networking \
+                --state="$state/tailscaled.state" --socket="$sock" \
+                --socks5-server=127.0.0.1:1055 \
+                >"$state/tailscaled.log" 2>&1 &
+              sleep 2
+            fi
+            exec tailscale --socket="$sock" up --hostname=wismaitix --accept-dns=false "$@"
+          '';
+        };
+
+        imports = [
+          # shared home config
+          ../../home/common.nix
+        ];
+      };
+  };
+
+  # SSH (run manually or via script, no systemd service)
+  # SSH/tailscale: see HM config above (start-sshd / start-tailscale scripts)
+  # Shell
+}
