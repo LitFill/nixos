@@ -120,6 +120,35 @@
           '';
         };
 
+        # One-command recovery: wakelock + supervised tailscale/sshd restart loops.
+        home.file.".local/bin/start-remote" = {
+          executable = true;
+          text = ''
+            #!/bin/sh
+            set -u
+            command -v termux-wake-lock >/dev/null 2>&1 && termux-wake-lock || true
+            (while true; do
+               "$HOME/.local/bin/start-tailscale" || true
+               sleep 30
+             done) &
+            while true; do
+              "$HOME/.local/bin/start-sshd" || true
+              echo "sshd exited, restarting in 5s" >&2
+              sleep 5
+            done
+          '';
+        };
+
+        home.file.".local/bin/gc-phone" = {
+          executable = true;
+          text = ''
+            #!/bin/sh
+            set -eu
+            nix-collect-garbage -d
+            df -h "$HOME" | tail -1
+          '';
+        };
+
         imports = [
           # shared home config
           ../../home/common.nix
