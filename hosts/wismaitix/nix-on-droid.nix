@@ -21,6 +21,11 @@
 
   nix.extraOptions = ''
     extra-experimental-features = nix-command flakes pipe-operators
+    extra-substituters = https://cache.nixos.org https://nix-on-droid.cachix.org
+    trusted-public-keys = cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= nix-on-droid.cachix.org-1:56snoMJTXmDRC1Ei24CmKoUqvHJ9XCp+nidK7qkMQrU=
+    max-jobs = auto
+    cores = 0
+    auto-optimise-store = true
   '';
   # Use nix-on-droid default user (nix-on-droid)
   # Do NOT override user.uid/user.gid - let nix-on-droid detect from Android
