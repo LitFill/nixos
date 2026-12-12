@@ -1,5 +1,4 @@
 {
-  config,
   pkgs,
   lib,
   ...
@@ -49,9 +48,8 @@
         enable = true;
       })
   // {
-    # transparent plugin - disabled by default (unfree license), enabled in desktop.nix
     transparent = {
-      enable = false;
+      enable = true;
       settings = {
         # optional: extra highlight groups to clear (e.g. plugin panels)
         extra_groups = [
@@ -59,10 +57,6 @@
           "NvimTreeNormal"
         ];
       };
-    };
-    # web-devicons required by diffview, explicitly enabled to avoid warning
-    web-devicons = {
-      enable = true;
     };
     neogit = {
       enable = true;
@@ -72,6 +66,7 @@
     todo-comments.enable = true;
     origami.enable = true;
     rainbow-delimiters.enable = true;
+    web-devicons.enable = true;
 
     render-markdown = {
       enable = true;

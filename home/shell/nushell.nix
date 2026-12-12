@@ -1,19 +1,24 @@
 {
   config,
+  lib,
   ...
 }:
 {
   programs.nushell = {
     enable = true;
+    # Keep pre-26.11 behavior explicitly (new default is true); revisit deliberately.
+    loadSessionVariables = false;
     environmentVariables = {
       EDITOR = "nvim";
       RUST_BACKTRACE = "1";
-      LEDGER_FILE = "${config.home.homeDirectory}/finance/2026.journal";
+      LEDGER_FILE = "/home/litfill/finance/2026.journal";
+      PNPM_HOME = "/home/litfill/.local/share/pnpm";
     };
     extraConfig =
       let
         padding = "\n        ";
-        intercalate = builtins.concatStringsSep;
+        intercalate = lib.concatStringsSep;
+
         pathStr = map (p: ''"${p}"'') config.home.sessionPath;
         customPaths = intercalate padding pathStr;
       in
@@ -27,7 +32,7 @@
 
         source ~/.config/nushell/functions.nu
 
-        fastfetch #--iterm ${config.home.homeDirectory}/Gambar/ojou-red-flowers-katana.jpg --logo-width 36
+        fastfetch #--iterm /home/litfill/Gambar/ojou-red-flowers-katana.jpg --logo-width 36
       '';
     shellAliases = {
       # nushell calls external commands with `^`

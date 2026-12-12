@@ -1,4 +1,4 @@
-{ config, ... }:
+{ ... }:
 {
   programs.bash = {
     enable = true;
@@ -14,7 +14,8 @@
     sessionVariables = {
       EDITOR = "nvim";
       RUST_BACKTRACE = "1";
-      LEDGER_FILE = "${config.home.homeDirectory}/finance/2026.journal";
+      LEDGER_FILE = "/home/litfill/finance/2026.journal";
+      PNPM_HOME = "/home/litfill/.local/share/pnpm";
     };
 
     initExtra = ''

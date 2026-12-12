@@ -1,24 +1,13 @@
-{ config, pkgs, lib, nixvim, koki, ... }:
 {
-  accounts.email.accounts.litfill = {
-    primary = true;
-    realName = "LitFill";
-    address = "marrazzy54@gmail.com";
-  };
+  config,
+  nixvim,
+  nixpkgs,
+  ...
+}:
 
-  home.stateVersion = "26.05";
-
-  # Core tools
-  programs.home-manager.enable = true;
-  fonts.fontconfig.enable = true;
-  home.shell.enableNushellIntegration = true;
-
-  # Session path - shared base, desktop.nix can add pnpm
-  home.sessionPath = [
-    "${config.home.homeDirectory}/.local/bin"
-  ];
-
+{
   imports = [
+    nixvim.homeModules.nixvim
     ./git.nix
     ./shell.nix
     ./nixvim.nix
@@ -26,7 +15,30 @@
     ./security.nix
   ];
 
-  # Dotfiles managed via home.file / xdg.configFile
+  programs.nixvim.nixpkgs = {
+    source = nixpkgs;
+    config.allowUnfree = true;
+  };
+
+  # home.username / home.homeDirectory are set per-host in flake.nix
+  # (mkHome), so this module can be reused by other hosts/arches.
+  home.stateVersion = "26.05";
+
+  accounts.email.accounts.litfill = {
+    primary = true;
+    realName = "LitFill";
+    address = "marrazzy54@gmail.com";
+  };
+
+  programs.home-manager.enable = true;
+  fonts.fontconfig.enable = true;
+
+  home.shell.enableNushellIntegration = true;
+  home.sessionPath = [
+    "${config.home.homeDirectory}/.local/bin"
+    "${config.home.homeDirectory}/.local/share/pnpm"
+  ];
+
   home.file = {
     "stylua.toml".source = ../home-manager-files/stylua.toml;
     "fourmolu.yaml".source = ../home-manager-files/fourmolu.yaml;

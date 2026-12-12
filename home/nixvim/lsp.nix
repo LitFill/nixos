@@ -49,9 +49,15 @@
     servers.roc = {
       enable = true;
       config = {
-        cmd = [ "roc" "experimental-lsp" ];
+        cmd = [
+          "roc"
+          "experimental-lsp"
+        ];
         filetypes = [ "roc" ];
-        root_markers = [ "main.roc" ".git" ];
+        root_markers = [
+          "main.roc"
+          ".git"
+        ];
       };
     };
   };
