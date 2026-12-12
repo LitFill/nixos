@@ -99,21 +99,14 @@
           '';
         };
 
+        # Thin client only: never starts a daemon (start-remote supervises tailscaled;
+        # running both would fight over the same socket).
         home.file.".local/bin/start-tailscale" = {
           executable = true;
           text = ''
             #!/bin/sh
             set -eu
-            state="$HOME/.local/state/tailscale"
-            mkdir -p "$state"
-            sock="$state/tailscaled.sock"
-            if ! ${pkgs.tailscale}/bin/tailscale --socket="$sock" status >/dev/null 2>&1; then
-              nohup ${pkgs.tailscale}/bin/tailscaled --tun=userspace-networking \
-                --state="$state/tailscaled.state" --socket="$sock" \
-                --socks5-server=127.0.0.1:1055 \
-                >"$state/tailscaled.log" 2>&1 &
-              sleep 2
-            fi
+            sock="$HOME/.local/state/tailscale/tailscaled.sock"
             exec ${pkgs.tailscale}/bin/tailscale --socket="$sock" up --hostname=wismaitix --accept-dns=false "$@"
           '';
         };
@@ -124,6 +117,9 @@
           text = ''
             #!/bin/sh
             set -u
+            # kill whole process group on exit: no orphan tailscaled/sshd.
+            # Start under setsid/tmux so this script has its own group.
+            trap 'kill 0' EXIT INT TERM
             if command -v termux-wake-lock >/dev/null 2>&1; then
               termux-wake-lock || true
             else
@@ -139,12 +135,14 @@
                  --socks5-server=127.0.0.1:1055 >>"$state/tailscaled.log" 2>&1
                sleep 5
              done) &
-            # bring the backend up once it's responding, then only re-up if not Running
+            # bring the backend up once it's responding, then only re-up if not Running.
+            # NOTE: BackendState match is on exact JSON spacing; if tailscale's
+            # status --json format changes, this silently stops matching.
             (sleep 2
              while true; do
                case "$(${pkgs.tailscale}/bin/tailscale --socket="$sock" status --json 2>/dev/null)" in
                  *'"BackendState": "Running"'*) ;;
-                 *) ${pkgs.tailscale}/bin/tailscale --socket="$sock" up \
+                 *) ${pkgs.tailscale}/bin/tailscale --socket="$sock" up --timeout 30s \
                       --hostname=wismaitix --accept-dns=false || true ;;
                esac
                sleep 30
@@ -166,6 +164,18 @@
             nix-collect-garbage --delete-older-than 7d
             : > "$HOME/.local/state/tailscale/tailscaled.log" 2>/dev/null || true
             df -h "$HOME" | tail -1
+          '';
+        };
+
+        # POSIX switch script: nushell ';' doesn't stop on failure, this does (set -eu).
+        home.file.".local/bin/switch-phone" = {
+          executable = true;
+          text = ''
+            #!/bin/sh
+            set -eu
+            cd "$HOME/.config/nixos"
+            ${pkgs.git}/bin/git pull --ff-only
+            "$HOME/.nix-profile/bin/nix-on-droid" switch -F .#wismaitix
           '';
         };
 

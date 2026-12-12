@@ -106,6 +106,11 @@
         };
       };
 
+      # aarch64 check: only built by an aarch64 builder (e.g. on wismaitix itself);
+      # on x86_64 hosts flake check evaluates it but does not build it.
+      checks.aarch64-linux.wismaitix =
+        inputs.self.nixOnDroidConfigurations.wismaitix.config.build.activationPackage;
+
       formatter.x86_64-linux = inputs.nixpkgs.legacyPackages.x86_64-linux.nixfmt-tree;
 
       homeConfigurations.litfill = inputs.home-manager.lib.homeManagerConfiguration {
