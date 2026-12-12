@@ -35,6 +35,7 @@
     iputils # ping (nix-on-droid login drops Termux's PATH)
     dnsutils # dig, nslookup
     procps # ps, killall
+    python3
     openssh # ssh, scp
 
     # Formatters referenced by nixvim conform-nvim (plugins.nix)
