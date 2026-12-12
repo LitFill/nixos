@@ -15,6 +15,12 @@
     };
 
     koki.url = "github:LitFill/koki";
+
+    nix-on-droid = {
+      url = "github:nix-community/nix-on-droid";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
   };
 
   outputs =
@@ -58,6 +64,19 @@
             }
           ];
         };
+      mkDroid =
+        { hostName }:
+        inputs.nix-on-droid.lib.nixOnDroidConfiguration {
+          pkgs = import inputs.nixpkgs {
+            system = "aarch64-linux";
+            overlays = [ inputs.nix-on-droid.overlays.default ];
+          };
+          modules = [ ./hosts/${hostName}/nix-on-droid.nix ];
+          extraSpecialArgs = {
+            inherit inputs;
+            inherit (inputs) nixvim nixpkgs koki;
+          };
+        };
     in
     {
       nixosConfigurations = {
@@ -66,6 +85,10 @@
           hostName = "perihelion";
           homeDirectory = "/home/litfill";
         };
+      };
+
+      nixOnDroidConfigurations = {
+        tablet = mkDroid { hostName = "tablet"; };
       };
 
       formatter.x86_64-linux = inputs.nixpkgs.legacyPackages.x86_64-linux.nixfmt-tree;
