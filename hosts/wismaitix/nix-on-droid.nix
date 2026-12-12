@@ -57,6 +57,9 @@
 
         home.packages = [ pkgs.tailscale ];
 
+        # silence nix warning: default NIX_PATH includes ~/.nix-defexpr/channels
+        home.file.".nix-defexpr/channels/.keep".text = "";
+
         # nix-on-droid has no systemd/TUN: tailscale runs in userspace mode,
         # sshd runs manually. Both via ~/.local/bin/start-{tailscale,sshd}.
         xdg.configFile."wismaitix/sshd_config".text = ''
