@@ -27,10 +27,15 @@
     rsync
     sd
     shellcheck
+    nh
     tealdeer
     tmux
     wget
     yazi
+    iputils # ping (nix-on-droid login drops Termux's PATH)
+    dnsutils # dig, nslookup
+    procps # ps, killall
+    openssh # ssh, scp
 
     # Formatters referenced by nixvim conform-nvim (plugins.nix)
     clang-tools
