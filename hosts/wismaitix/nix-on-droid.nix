@@ -74,7 +74,7 @@
         # sshd runs manually. Both via ~/.local/bin/start-{tailscale,sshd}.
         xdg.configFile."wismaitix/sshd_config".text = ''
           Port 8022
-          ListenAddress 0.0.0.0
+          ListenAddress 127.0.0.1
           HostKey ${config.home.homeDirectory}/.config/wismaitix/ssh_host_ed25519_key
           HostKey ${config.home.homeDirectory}/.config/wismaitix/ssh_host_rsa_key
           AuthorizedKeysFile ${config.home.homeDirectory}/.config/wismaitix/authorized_keys
