@@ -17,7 +17,11 @@
     koki.url = "github:LitFill/koki";
 
     nix-on-droid = {
-      url = "github:nix-community/nix-on-droid";
+      # testing, not default branch: default still bundles proot-termux
+      # 2024-05-04, whose PTY handling breaks tcgetattr under glibc >= 2.42
+      # (nixpkgs >= 26.05) — "getting pseudoterminal attributes: Permission
+      # denied" on every on-device build. PR #529 / testing has the fix.
+      url = "github:nix-community/nix-on-droid/testing";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };
