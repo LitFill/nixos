@@ -150,7 +150,10 @@
                sleep 30
              done) &
             while true; do
-              "$HOME/.local/bin/start-sshd" || true
+              # background+wait: dash defers TERM traps while a foreground child runs,
+              # so foreground start-sshd would block trap teardown indefinitely
+              "$HOME/.local/bin/start-sshd" &
+              wait $! || true
               echo "sshd exited, restarting in 5s" >&2
               sleep 5
             done
