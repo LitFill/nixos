@@ -117,9 +117,11 @@
           text = ''
             #!/bin/sh
             set -u
+            # always run as own process-group leader so trap 'kill 0' can't hit the caller
+            [ "$(${pkgs.procps}/bin/ps -o pgid= -p $$ | ${pkgs.coreutils}/bin/tr -d ' ')" = "$$" ] || exec ${pkgs.util-linux}/bin/setsid "$0" "$@"
             # kill whole process group on exit: no orphan tailscaled/sshd.
-            # Start under setsid/tmux so this script has its own group.
-            trap 'kill 0' EXIT INT TERM
+            # trap cleared first: kill 0 would otherwise re-trigger TERM recursively.
+            trap 'trap - EXIT INT TERM; kill 0' EXIT INT TERM
             if command -v termux-wake-lock >/dev/null 2>&1; then
               termux-wake-lock || true
             else
@@ -173,7 +175,8 @@
           text = ''
             #!/bin/sh
             set -eu
-            cd "$HOME/.config/nixos"
+            repo="$HOME/.config/nixos" # one-line change if the repo moves
+            cd "$repo"
             ${pkgs.git}/bin/git pull --ff-only
             "$HOME/.nix-profile/bin/nix-on-droid" switch -F .#wismaitix
           '';

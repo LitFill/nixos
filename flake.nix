@@ -111,6 +111,15 @@
       checks.aarch64-linux.wismaitix =
         inputs.self.nixOnDroidConfigurations.wismaitix.config.build.activationPackage;
 
+      # eval-only: forces wismaitix HM config evaluation on x86_64 builders.
+      # (activationPackage.drvPath is NOT pure-evaluable: its buildCommand uses
+      # builtins.storePath for the proot binary; an HM file drvPath is.)
+      checks.x86_64-linux.wismaitix-eval =
+        inputs.nixpkgs.legacyPackages.x86_64-linux.runCommand "wismaitix-eval" { } ''
+          echo ${builtins.unsafeDiscardStringContext
+            inputs.self.nixOnDroidConfigurations.wismaitix.config.home-manager.config.xdg.configFile."wismaitix/sshd_config".source.drvPath} > $out
+        '';
+
       formatter.x86_64-linux = inputs.nixpkgs.legacyPackages.x86_64-linux.nixfmt-tree;
 
       homeConfigurations.litfill = inputs.home-manager.lib.homeManagerConfiguration {
