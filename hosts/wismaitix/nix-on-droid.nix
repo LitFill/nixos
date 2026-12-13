@@ -150,10 +150,11 @@
                sleep 30
              done) &
             while true; do
-              # background+wait: dash defers TERM traps while a foreground child runs,
-              # so foreground start-sshd would block trap teardown indefinitely
+              # poll instead of wait/foreground: dash defers TERM traps during both;
+              # short sleeps bound trap latency to ~1s so teardown actually fires
               "$HOME/.local/bin/start-sshd" &
-              wait $! || true
+              child=$!
+              while kill -0 $child 2>/dev/null; do sleep 1; done
               echo "sshd exited, restarting in 5s" >&2
               sleep 5
             done
