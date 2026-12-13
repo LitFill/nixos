@@ -161,9 +161,9 @@
             #!/bin/sh
             set -eu
             # keep 7d of generations for rollback; -d would delete all of them
-            nix-collect-garbage --delete-older-than 7d
+            ${pkgs.nix}/bin/nix-collect-garbage --delete-older-than 7d
             : > "$HOME/.local/state/tailscale/tailscaled.log" 2>/dev/null || true
-            df -h "$HOME" | tail -1
+            ${pkgs.coreutils}/bin/df -h "$HOME" | ${pkgs.coreutils}/bin/tail -1
           '';
         };
 
