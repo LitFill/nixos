@@ -30,6 +30,7 @@
     nh
     tealdeer
     tmux
+    tree-sitter
     wget
     yazi
     iputils # ping (nix-on-droid login drops Termux's PATH)
