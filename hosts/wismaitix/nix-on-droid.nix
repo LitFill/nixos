@@ -121,7 +121,7 @@
             [ "$(${pkgs.procps}/bin/ps -o pgid= -p $$ | ${pkgs.coreutils}/bin/tr -d ' ')" = "$$" ] || exec ${pkgs.util-linux}/bin/setsid "$0" "$@"
             # kill whole process group on exit: no orphan tailscaled/sshd.
             # trap cleared first: kill 0 would otherwise re-trigger TERM recursively.
-            trap 'trap - EXIT INT TERM; kill 0' EXIT INT TERM
+            trap 'trap - EXIT INT TERM; kill 0; exit 143' EXIT INT TERM
             if command -v termux-wake-lock >/dev/null 2>&1; then
               termux-wake-lock || true
             else
