@@ -2,6 +2,9 @@
   programs.starship = {
     enable = true;
     enableBashIntegration = false;
+    # Nushell uses its native prompt (home/shell/nushell.nix); starship
+    # remains for fish only.
+    enableNushellIntegration = false;
     settings = {
       add_newline = true;
 
