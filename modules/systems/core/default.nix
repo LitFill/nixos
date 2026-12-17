@@ -17,6 +17,7 @@
   nix.gc = {
     automatic = true;
     dates = "03:00";
+    options = "--delete-older-than 30d";
   };
 
   boot.kernelPackages = pkgs.linuxPackages_6_12;
