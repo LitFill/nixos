@@ -20,7 +20,7 @@
     options = "--delete-older-than 30d";
   };
 
-  boot.kernelPackages = pkgs.linuxPackages_6_12;
+  boot.kernelPackages = pkgs.linuxPackages_6_18;
 
   # ZRAM swap for memory pressure relief
   zramSwap.enable = true;
