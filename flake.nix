@@ -14,14 +14,15 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    koki.url = "github:LitFill/koki";
+    koki.url = "github:LitFill/koki/a23eeaa6b2f8cac5a454502ed70a96cfd9f6669c";
 
     nix-on-droid = {
-      # testing, not default branch: default still bundles proot-termux
-      # 2024-05-04, whose PTY handling breaks tcgetattr under glibc >= 2.42
-      # (nixpkgs >= 26.05) — "getting pseudoterminal attributes: Permission
-      # denied" on every on-device build. PR #529 / testing has the fix.
-      # TODO: switch back to the default branch once PR #529 lands there.
+      # testing, not default (master) branch: master's old proot-termux
+      # (2024-05-04) breaks tcgetattr under glibc >= 2.42 (nixpkgs >= 26.05).
+      # PR #529 merged that fix into master (2026-08), but branches have
+      # diverged: testing carries its own proot fix (67b1053, LLVM 21) plus
+      # nix 2.31.2 / bootstrap bumps master lacks. TODO: re-evaluate moving
+      # to master once branches reconverge; switching now would downgrade.
       url = "github:nix-community/nix-on-droid/testing";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
@@ -32,8 +33,7 @@
     inputs:
     let
       # Shared home-manager module, parameterised only by the per-host
-      # home directory. Reused by every NixOS host below and by the
-      # standalone homeConfigurations.
+      # home directory. Reused by every NixOS host below.
       mkHome =
         { homeDirectory }:
         {
@@ -121,13 +121,5 @@
         '';
 
       formatter.x86_64-linux = inputs.nixpkgs.legacyPackages.x86_64-linux.nixfmt-tree;
-
-      homeConfigurations.litfill = inputs.home-manager.lib.homeManagerConfiguration {
-        pkgs = inputs.nixpkgs.legacyPackages.x86_64-linux;
-        extraSpecialArgs = {
-          inherit (inputs) nixvim nixpkgs;
-        };
-        modules = [ (mkHome { homeDirectory = "/home/litfill"; }) ];
-      };
     };
 }
