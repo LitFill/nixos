@@ -17,6 +17,11 @@
       (nmap "<leader>w" (cmd "write") "save")
       (nmap "<leader>cd" (cmd "Cd") "cd to this file dir")
 
+      # --- LSP ---
+      (nmap "<leader>ih" (cmd "lua vim.lsp.inlay_hint.enable(!vim.lsp.inlay_hint.is_enabled())")
+        "toggle inlay hints"
+      )
+
       # Esc to clear search highlight
       {
         mode = "n";
