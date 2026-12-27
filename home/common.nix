@@ -11,6 +11,7 @@
     ./git.nix
     ./shell.nix
     ./nixvim.nix
+    ./omp.nix
     ./packages.nix
     ./security.nix
   ];

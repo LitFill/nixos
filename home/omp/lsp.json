@@ -1,0 +1,29 @@
+{
+	"servers": {
+		"koka": {
+			"command": "koka",
+			"args": ["--language-server", "--lsstdio"],
+			"fileTypes": [".kk"],
+			"languageId": "koka",
+			"rootMarkers": ["koka.json", ".koka", ".git"],
+			"warmupTimeoutMs": 20000
+		},
+		"nil": {
+			"command": "nil",
+			"fileTypes": [".nix"],
+			"languageId": "nix",
+			"rootMarkers": ["flake.nix", "shell.nix", "default.nix", ".git"],
+			"warmupTimeoutMs": 15000,
+			"settings": {
+				"nil": {
+					"formatting": {
+						"command": ["nixfmt"]
+					}
+				}
+			}
+		},
+		"nixd": {
+			"disabled": true
+		}
+	}
+}

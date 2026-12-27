@@ -39,9 +39,11 @@
     python3
     openssh # ssh, scp
 
-    # Formatters referenced by nixvim conform-nvim (plugins.nix)
+    # Formatters referenced by nixvim conform-nvim (plugins.nix);
+    # nil is omp's Nix language server (home/omp/lsp.json), formatting via nixfmt.
     clang-tools
     fourmolu
+    nil
     nixfmt
     nixpkgs-fmt
     rustfmt
