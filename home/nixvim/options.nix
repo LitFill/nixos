@@ -37,6 +37,9 @@
     breakindent = true;
     clipboard = "unnamedplus";
     colorcolumn = "80,120,200";
+    # Completion: fuzzy filtering; drop tag source (lags). See mini.completion docs.
+    complete = ".,w,b,kspell";
+    completeopt = "menuone,noselect,fuzzy";
     cursorline = true;
     expandtab = true;
     ignorecase = true;

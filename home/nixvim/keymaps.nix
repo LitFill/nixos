@@ -4,6 +4,8 @@
       # Command wrapper (e.g., cmd "write" -> "<cmd>write<CR>")
       cmd = str: "<cmd>${str}<CR>";
 
+      lt = builtins.fromJSON "\"\\u003c\"";
+
       nmap = key: action: desc: {
         mode = "n";
         inherit key action;
@@ -16,6 +18,8 @@
       (nmap "<C-s>" (cmd "write") "save")
       (nmap "<leader>w" (cmd "write") "save")
       (nmap "<leader>cd" (cmd "Cd") "cd to this file dir")
+
+      (nmap "${lt}leader>bd" (cmd "lua MiniBufremove.delete()") "(b)uffer (d)elete")
 
       # --- LSP ---
       (nmap "<leader>ih" (cmd "lua vim.lsp.inlay_hint.enable(!vim.lsp.inlay_hint.is_enabled())")

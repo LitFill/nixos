@@ -3,6 +3,9 @@
   lib,
   ...
 }:
+let
+  lt = builtins.fromJSON "\"\\u003c\"";
+in
 {
   plugins = {
     mini-files = {
@@ -24,19 +27,24 @@
         "mini-ai"
         "mini-align"
         "mini-bracketed"
+        "mini-bufremove"
         "mini-comment"
+        "mini-completion"
         "mini-cursorword"
         "mini-diff"
+        "mini-extra"
         "mini-git"
         "mini-icons"
         "mini-indentscope"
         "mini-jump"
         "mini-jump2d"
+        "mini-keymap"
         "mini-move"
         "mini-notify"
         "mini-operators"
         "mini-pairs"
         "mini-pick"
+        "mini-snippets"
         "mini-splitjoin"
         "mini-starter"
         "mini-statusline"
@@ -127,22 +135,38 @@
     parinfer-rust.enable = true;
     conjure.enable = true;
 
-    blink-cmp = {
+    mini-clue = {
       enable = true;
       settings = {
-        keymap.preset = "enter";
-        signature.enabled = true;
-        sources.default = [
-          "lsp"
-          "path"
-          "snippets"
-          "buffer"
+        triggers = [
+          { mode = [ "n" "x" ]; keys = "${lt}Leader>"; }
+          { mode = "n"; keys = "["; }
+          { mode = "n"; keys = "]"; }
+          { mode = "i"; keys = "${lt}C-x>"; }
+          { mode = [ "n" "x" ]; keys = "g"; }
+          { mode = [ "n" "x" ]; keys = "'"; }
+          { mode = [ "n" "x" ]; keys = "`"; }
+          { mode = [ "n" "x" ]; keys = "\""; }
+          { mode = [ "i" "c" ]; keys = "${lt}C-r>"; }
+          { mode = "n"; keys = "${lt}C-w>"; }
+          { mode = [ "n" "x" ]; keys = "z"; }
         ];
-        appearance = {
-          use_nvim_cmp_as_default = true;
-          nerd_font_variant = "mono";
-        };
+        clues = [
+          (lib.nixvim.utils.mkRaw "require('mini.clue').gen_clues.square_brackets()")
+          (lib.nixvim.utils.mkRaw "require('mini.clue').gen_clues.builtin_completion()")
+          (lib.nixvim.utils.mkRaw "require('mini.clue').gen_clues.g()")
+          (lib.nixvim.utils.mkRaw "require('mini.clue').gen_clues.marks()")
+          (lib.nixvim.utils.mkRaw "require('mini.clue').gen_clues.registers()")
+          (lib.nixvim.utils.mkRaw "require('mini.clue').gen_clues.windows()")
+          (lib.nixvim.utils.mkRaw "require('mini.clue').gen_clues.z()")
+        ];
       };
+    };
+
+    mini-cmdline = {
+      enable = true;
+      # Autocomplete + autopeek on; autocorrect off (no surprise rewrites).
+      settings.autocorrect.enable = false;
     };
 
     conform-nvim = {

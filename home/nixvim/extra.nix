@@ -22,6 +22,14 @@
   ];
 
   extraConfigLua = ''
+    -- Smart Tab/CR/BS: snippets, then popupmenu, then pairs (mini.keymap docs).
+    local lt = string.char(60)
+    local map_multistep = require("mini.keymap").map_multistep
+    map_multistep("i", lt .. "Tab>", { "minisnippets_next", "minisnippets_expand", "pmenu_next" })
+    map_multistep("i", lt .. "S-Tab>", { "minisnippets_prev", "pmenu_prev" })
+    map_multistep("i", lt .. "CR>", { "pmenu_accept", "minipairs_cr" })
+    map_multistep("i", lt .. "BS>", { "minipairs_bs" })
+
     require "stay-centered" .setup {
         skip_filetypes = {""},
     }
