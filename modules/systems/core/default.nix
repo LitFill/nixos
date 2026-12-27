@@ -30,6 +30,8 @@
   # get the system library dir through the environment instead.
   environment.sessionVariables.LD_LIBRARY_PATH = [ "/run/current-system/sw/lib" ];
 
+  fonts.packages = [ pkgs.oxygenfonts ];
+
   # Host-bound system packages only; portable CLI tools live in
   # home/packages.nix (shared with nix-on-droid).
   environment.systemPackages = with pkgs; [
@@ -51,6 +53,9 @@
     inputs.koki.packages.${pkgs.stdenv.hostPlatform.system}.default
 
     kdePackages.kdialog
+    kdePackages.oxygen
+    kdePackages.oxygen-icons
+    kdePackages.oxygen-sounds
     krita
   ];
 }
