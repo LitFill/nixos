@@ -22,7 +22,8 @@
 
             # Aktivasi Layer Prog
             # Menahan Caps Lock akan mengaktifkan layer [prog]
-            capslock = "layer(prog)";
+            # Tap Caps Lock: oneshot shift, key berikutnya ter-shift (8 -> *)
+            capslock = "overload(prog, oneshot(shift))";
           };
 
           prog = {
